@@ -3,28 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Travel Buddy Finder — 3D Earth Companion Network</title>
+<title>Travel Buddy Finder — 3D Companion Network</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <style>
 :root {
-  --sky-top: #dff2fe;
-  --sky-mid: #f0f9ff;
-  --sky-bot: #e6fffb;
-  --glass: rgba(255, 255, 255, 0.84);
-  --glass-strong: rgba(255, 255, 255, 0.94);
-  --ink: #0c2d48;
-  --muted: #4b6b88;
-  --muted-lt: #7a9bb8;
+  --sky-1: #f5f9ff;
+  --sky-2: #edf7ff;
+  --sky-3: #f0fdfa;
+  --glass: rgba(255, 255, 255, 0.80);
+  --glass-strong: rgba(255, 255, 255, 0.93);
+  --ink: #0a2540;
+  --muted: #466684;
+  --muted-lt: #7596b3;
   --border: rgba(14, 165, 233, 0.22);
   --border-strong: rgba(2, 132, 199, 0.42);
   --primary: #0284c7;
   --cyan: #06b6d4;
   --mint: #10b981;
-  --amber: #f59e0b;
   --coral: #f43f5e;
-  --shadow-lg: 0 20px 50px rgba(14, 74, 118, 0.14);
-  --shadow-md: 0 10px 28px rgba(14, 74, 118, 0.10);
+  --shadow-lg: 0 22px 54px rgba(10, 58, 96, 0.14);
+  --shadow-md: 0 10px 28px rgba(10, 58, 96, 0.10);
   --font-display: 'Sora', sans-serif;
   --font-body: 'Inter', Arial, sans-serif;
 }
@@ -38,28 +37,46 @@ html, body {
   overflow: hidden;
   font-family: var(--font-body);
   color: var(--ink);
-  background:
-    radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.28), transparent 45%),
-    radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.18), transparent 45%),
-    linear-gradient(155deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+  background: linear-gradient(155deg, var(--sky-1) 0%, var(--sky-2) 52%, var(--sky-3) 100%);
+}
+
+/* ── Custom Vector Emoji Styling ── */
+.ce {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+.ce svg { width: 100%; height: 100%; display: block; }
+.ce-lg { width: 22px; height: 22px; }
+
+/* ── Animated Cool Daylight Sky Canvas ── */
+#sky-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
 /* ── Fullscreen 3D Earth Stage ── */
 #globe-stage {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   cursor: grab;
 }
 #globe-stage:active { cursor: grabbing; }
 
 #globe-tooltip {
   position: fixed;
-  z-index: 30;
+  z-index: 35;
   pointer-events: none;
   display: none;
   background: var(--glass-strong);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 6px 14px;
@@ -68,45 +85,47 @@ html, body {
   color: var(--ink);
   box-shadow: var(--shadow-md);
   white-space: nowrap;
+  align-items: center;
+  gap: 6px;
 }
 
-/* ── Top Floating Header ── */
+/* ── Top Floating Header (Visible on Page 2 Only) ── */
 .hud-top {
   position: fixed;
   top: 16px;
   left: 20px;
   right: 20px;
   z-index: 40;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   pointer-events: none;
 }
+.hud-top.visible { display: flex; }
 .hud-top > * { pointer-events: auto; }
 
 .brand-pill {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   background: var(--glass);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 8px 18px 8px 10px;
+  padding: 7px 16px 7px 9px;
   box-shadow: var(--shadow-md);
 }
 .logo-mark {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
   box-shadow: 0 6px 16px rgba(6, 182, 212, 0.35);
 }
 .brand-title {
@@ -141,6 +160,27 @@ html, body {
   100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
 }
 
+/* ── Live Activity Ticker ── */
+.ticker-pill {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 340px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1120px) { .ticker-pill { display: none; } }
+
 .top-actions {
   display: flex;
   align-items: center;
@@ -151,7 +191,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 9px 16px;
+  padding: 9px 15px;
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
@@ -185,16 +225,17 @@ html, body {
   border-radius: 999px;
 }
 
-/* ── Top-Center Stats Strip ── */
-.hud-stats {
+/* ── Top-Left Stats + Vibe Filters ── */
+.hud-left-stack {
   position: fixed;
-  top: 76px;
+  top: 74px;
   left: 20px;
   z-index: 35;
   display: flex;
+  flex-direction: column;
   gap: 10px;
-  flex-wrap: wrap;
 }
+.hud-stats { display: flex; gap: 10px; flex-wrap: wrap; }
 .mini-stat {
   background: var(--glass);
   backdrop-filter: blur(14px);
@@ -209,117 +250,263 @@ html, body {
 .mini-stat .num { font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--primary); }
 .mini-stat .lbl { font-size: 11px; font-weight: 600; color: var(--muted); }
 
-/* ── Bottom-Left: Search Companion Panel ── */
-.search-dock {
+.vibe-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vibe-pill {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.vibe-pill:hover, .vibe-pill.active {
+  background: var(--primary);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+}
+
+/* ── Two-Page Transitions ── */
+.view-page {
+  position: fixed;
+  inset: 0;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.view-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.03);
+}
+.view-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+/* ── Page 1: Travellers Welcome Landing + 2D Animated Scene ── */
+#landing-view {
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #dff3ff 0%, #eef9ff 55%, #e2fcf5 100%);
+}
+.scene-2d-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+@keyframes driftCloud {
+  0%   { transform: translateX(-60px); }
+  50%  { transform: translateX(60px); }
+  100% { transform: translateX(-60px); }
+}
+@keyframes floatBalloon {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50%      { transform: translateY(-18px) rotate(2deg); }
+}
+@keyframes bobBoat {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50%      { transform: translateY(-6px) rotate(1.5deg); }
+}
+@keyframes walkBounce {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-4px); }
+}
+.anim-cloud-1 { animation: driftCloud 22s ease-in-out infinite; }
+.anim-cloud-2 { animation: driftCloud 28s ease-in-out infinite reverse; }
+.anim-balloon { animation: floatBalloon 7s ease-in-out infinite; transform-origin: center; }
+.anim-boat    { animation: bobBoat 4.5s ease-in-out infinite; transform-origin: center; }
+.anim-walker  { animation: walkBounce 1.8s ease-in-out infinite; }
+
+/* ── Interactive Q&A Modal ── */
+.qa-step-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+.qa-dot { width: 28px; height: 6px; border-radius: 999px; background: #e0f2fe; transition: all 0.25s; }
+.qa-dot.active { width: 46px; background: linear-gradient(90deg, #0284c7, #10b981); }
+.qa-opt-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0; }
+.qa-opt {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #f0f9ff;
+  border: 1.5px solid #bae6fd;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.qa-opt:hover, .qa-opt.selected {
+  background: #0284c7;
+  color: white;
+  border-color: #0284c7;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24);
+}
+.landing-card {
+  position: relative;
+  z-index: 5;
+  width: 600px;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: 30px;
+  padding: 40px 36px;
+  text-align: center;
+  box-shadow: 0 28px 70px rgba(10, 58, 96, 0.15);
+}
+.landing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+.landing-card h1 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 12px 0;
+  color: var(--ink);
+  letter-spacing: -0.6px;
+}
+.landing-card h1 span {
+  background: linear-gradient(90deg, #0284c7, #10b981);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.landing-card p {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0 auto 26px;
+  max-width: 460px;
+}
+.landing-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.landing-btn-yes {
+  padding: 13px 26px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.landing-btn-no {
+  padding: 13px 24px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.no-explore-box {
+  display: none;
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* ── Page 2 Guide Banner ── */
+.guide-banner {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  background: var(--glass-strong);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 10px 18px;
+  box-shadow: var(--shadow-lg);
+  display: none;
+  align-items: center;
+  gap: 14px;
+  max-width: 92vw;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.guide-banner.show { display: flex; }
+
+/* ── Compact Bottom-Left Dock (Replaces Big Find Panel) ── */
+.compact-dock {
   position: fixed;
   bottom: 20px;
   left: 20px;
-  width: 345px;
+  width: 310px;
   max-width: calc(100vw - 40px);
   z-index: 40;
   background: var(--glass-strong);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-strong);
-  border-radius: 22px;
-  padding: 18px;
+  border-radius: 18px;
+  padding: 13px 14px;
   box-shadow: var(--shadow-lg);
 }
-.dock-title {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
+.compact-search-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.compact-search-row input {
+  flex: 1;
+  padding: 8px 11px;
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-family: var(--font-body);
   color: var(--ink);
-  margin: 0 0 4px 0;
+  background: rgba(240, 249, 255, 0.9);
+  outline: none;
+}
+.compact-origin-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-.dock-sub {
-  font-size: 12px;
+  gap: 8px;
+  font-size: 11.5px;
   color: var(--muted);
-  margin: 0 0 12px 0;
+  margin-bottom: 8px;
 }
-.field { margin-bottom: 10px; }
-.field label {
-  display: block;
-  font-size: 10.5px;
+.compact-origin-row input {
+  width: 135px;
+  padding: 4px 8px;
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  border-radius: 8px;
+  font-size: 11.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--muted);
-  margin-bottom: 4px;
-}
-.field input, .field select {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid rgba(14, 165, 233, 0.28);
-  border-radius: 10px;
-  font-size: 13px;
-  font-family: var(--font-body);
   color: var(--ink);
-  background: rgba(240, 249, 255, 0.85);
+  background: white;
   outline: none;
 }
-.field input:focus, .field select:focus {
-  border-color: var(--primary);
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
-}
-.quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.chip {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  background: #e0f2fe;
-  color: #0369a1;
-  border: 1px solid rgba(2, 132, 199, 0.22);
-  transition: all 0.15s;
-}
-.chip:hover, .chip.active {
-  background: #0284c7;
-  color: white;
-  transform: translateY(-1px);
-}
-.chip-mint { background: #d1fae5; color: #047857; border-color: rgba(16, 185, 129, 0.28); }
-.chip-mint:hover { background: #10b981; color: white; }
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border-radius: 11px;
-  font-size: 13px;
-  font-weight: 700;
-  font-family: var(--font-body);
-  cursor: pointer;
-  border: none;
-  transition: transform 0.16s, box-shadow 0.2s, filter 0.2s;
-}
-.btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
-.btn-primary {
-  background: linear-gradient(135deg, #0284c7, #06b6d4);
-  color: white;
-  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
-}
-.btn-mint {
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: white;
-}
-.btn-coral {
-  background: linear-gradient(135deg, #f43f5e, #e11d48);
-  color: white;
-}
-.btn-outline {
-  background: white;
-  color: var(--primary);
-  border: 1px solid var(--border-strong);
-}
-.btn-full { width: 100%; }
 
 /* ── Bottom-Center Globe Controls ── */
 .globe-controls {
@@ -329,7 +516,7 @@ html, body {
   transform: translateX(-50%);
   z-index: 35;
   display: flex;
-  gap: 8px;
+  gap: 6px;
   background: var(--glass);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border);
@@ -338,24 +525,27 @@ html, body {
   box-shadow: var(--shadow-md);
 }
 .ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: transparent;
   border: none;
   font-size: 12px;
   font-weight: 700;
   color: var(--muted);
   cursor: pointer;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
 }
 .ctrl-btn:hover, .ctrl-btn.active { background: #e0f2fe; color: var(--primary); }
 
-/* ── Right Side Drawer: City Travelers / Search Results / Routes ── */
+/* ── Right Side Drawer ── */
 .side-drawer {
   position: fixed;
-  top: 76px;
+  top: 74px;
   right: 20px;
   bottom: 20px;
-  width: 390px;
+  width: 395px;
   max-width: calc(100vw - 40px);
   z-index: 45;
   background: var(--glass-strong);
@@ -382,10 +572,13 @@ html, body {
 }
 .drawer-head h3 {
   font-family: var(--font-display);
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 800;
   margin: 0;
   color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .drawer-close {
   background: white;
@@ -393,15 +586,15 @@ html, body {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
   color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
-.drawer-body {
-  padding: 16px;
-  overflow-y: auto;
-  flex: 1;
-}
+.drawer-body { padding: 16px; overflow-y: auto; flex: 1; }
 
 /* ── Traveler Cards ── */
 .buddy-card {
@@ -429,20 +622,20 @@ html, body {
   flex-shrink: 0;
 }
 .buddy-name { font-size: 14.5px; font-weight: 800; color: var(--ink); }
-.buddy-meta { font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 2px; }
+.buddy-meta { font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 5px; }
 .score-bar-track { background: #e0f2fe; border-radius: 999px; height: 6px; margin: 6px 0 8px; overflow: hidden; }
 .score-bar-fill { height: 6px; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #10b981); }
 .bk-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.bk-pill { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: #f0f9ff; color: var(--muted); border: 1px solid #bae6fd; }
-.report-mini { position: absolute; top: 12px; right: 12px; background: none; border: none; cursor: pointer; font-size: 14px; opacity: 0.45; }
+.bk-pill { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #f0f9ff; color: var(--muted); border: 1px solid #bae6fd; display: inline-flex; align-items: center; gap: 4px; }
+.report-mini { position: absolute; top: 12px; right: 12px; background: none; border: none; cursor: pointer; opacity: 0.55; padding: 4px; }
 .report-mini:hover { opacity: 1; }
 
-/* ── Modals (Sign Up, Log In, Connections, Safety) ── */
+/* ── Modals ── */
 .modal-overlay {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(12, 45, 72, 0.35);
+  background: rgba(12, 45, 72, 0.32);
   backdrop-filter: blur(8px);
   z-index: 100;
   align-items: center;
@@ -467,7 +660,7 @@ html, body {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e0f2fe;
 }
-.modal-head h3 { font-family: var(--font-display); font-size: 18px; font-weight: 800; margin: 0; color: var(--ink); }
+.modal-head h3 { font-family: var(--font-display); font-size: 17px; font-weight: 800; margin: 0; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .two-col { display: flex; gap: 12px; }
 .two-col .field { flex: 1; }
 
@@ -477,11 +670,9 @@ html, body {
 .otp-box { width: 38px; height: 42px; text-align: center; border: 1.5px solid #bae6fd; border-radius: 8px; font-size: 18px; font-weight: 700; color: var(--ink); background: #f8fafc; }
 .otp-box:focus { border-color: var(--primary); outline: none; }
 
-.camera-box {
-  background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; padding: 12px; margin-bottom: 12px;
-}
+.camera-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
 .camera-preview {
-  width: 100%; height: 180px; background: #e0f2fe; border-radius: 10px; overflow: hidden;
+  width: 100%; height: 170px; background: #e0f2fe; border-radius: 10px; overflow: hidden;
   display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
 }
 #camera-video { width: 100%; height: 100%; object-fit: cover; display: none; transform: scaleX(-1); }
@@ -493,7 +684,7 @@ html, body {
 
 .toast {
   position: fixed;
-  top: 78px;
+  top: 76px;
   left: 50%;
   transform: translateX(-50%) translateY(-20px);
   z-index: 200;
@@ -507,6 +698,9 @@ html, body {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s, transform 0.25s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -515,13 +709,72 @@ html, body {
   padding: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-.badge-blue { background: #e0f2fe; color: #0369a1; }
 .badge-green { background: #d1fae5; color: #047857; }
-.badge-coral { background: #ffe4e6; color: #be123c; }
+
+.field { margin-bottom: 10px; }
+.field label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: rgba(240, 249, 255, 0.88);
+  outline: none;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
+}
+.quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid rgba(2, 132, 199, 0.22);
+  transition: all 0.15s;
+}
+.chip:hover, .chip.active { background: #0284c7; color: white; transform: translateY(-1px); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  transition: transform 0.16s, box-shadow 0.2s, filter 0.2s;
+}
+.btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
+.btn-primary { background: linear-gradient(135deg, #0284c7, #06b6d4); color: white; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28); }
+.btn-mint { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.btn-coral { background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; }
+.btn-outline { background: white; color: var(--primary); border: 1px solid var(--border-strong); }
+.btn-full { width: 100%; }
 
 @media (max-width: 760px) {
-  .hud-stats, .globe-controls { display: none; }
-  .search-dock { width: calc(100vw - 24px); left: 12px; bottom: 12px; padding: 14px; }
+  .hud-left-stack, .globe-controls, .travel-deco { display: none; }
+  .compact-dock { width: calc(100vw - 24px); left: 12px; bottom: 12px; }
   .side-drawer { width: calc(100vw - 24px); right: 12px; top: 70px; bottom: 12px; }
   .two-col { flex-direction: column; gap: 0; }
 }
@@ -529,87 +782,286 @@ html, body {
 </head>
 <body>
 
-<!-- FULLSCREEN 3D EARTH -->
-<div id="globe-stage"></div>
+<!-- ANIMATED SPATIAL BACKGROUND -->
+<canvas id="sky-canvas"></canvas>
 <div id="globe-tooltip"></div>
 <div class="toast" id="toast"></div>
 
-<!-- TOP HUD: BRAND (LEFT) + LOG IN / SIGN UP (RIGHT) -->
+<!-- TOP HUD (SHARED ACROSS BOTH PAGES) -->
 <div class="hud-top">
-  <div class="brand-pill">
-    <div class="logo-mark">🌍</div>
-    <div class="brand-title">Travel <span>Buddy</span></div>
+  <div class="brand-pill" style="cursor:pointer;" onclick="goLanding()">
+    <div class="logo-mark" id="brand-icon-slot"></div>
+    <div class="brand-title">Travel <span>Buddy</span> Finder</div>
     <div class="live-pill"><span class="live-dot" id="conn-dot"></span><span id="conn-txt">Live</span></div>
   </div>
 
+  <div class="ticker-pill" id="live-ticker">
+    <span id="ticker-icon"></span>
+    <span id="ticker-text">Loading active routes...</span>
+  </div>
+
   <div class="top-actions">
+    <button class="hud-btn" id="btn-back-home" style="display:none;" onclick="goLanding()">Home</button>
     <button class="hud-btn" onclick="openConnectionsModal()">
-      🤝 Connections <span class="count-badge" id="nav-queue-badge">0</span>
+      <span id="btn-icon-conn"></span> Connections <span class="count-badge" id="nav-queue-badge">0</span>
     </button>
-    <button class="hud-btn" onclick="openSafetyModal()">🛡 Safety</button>
+    <button class="hud-btn" onclick="openSafetyModal()">
+      <span id="btn-icon-safety"></span> Safety
+    </button>
     <div id="auth-buttons" style="display:flex;gap:8px;">
       <button class="hud-btn" onclick="openLoginModal()">Log In</button>
       <button class="hud-btn hud-btn-primary" onclick="openSignupModal()">Sign Up</button>
     </div>
     <div id="user-pill" style="display:none;align-items:center;gap:8px;">
-      <button class="hud-btn hud-btn-mint" id="user-pill-btn" onclick="openLoginModal()">👤 Profile</button>
+      <button class="hud-btn hud-btn-mint" id="user-pill-btn" onclick="openLoginModal()">Profile</button>
     </div>
   </div>
 </div>
 
-<!-- LIVE STATS -->
-<div class="hud-stats">
-  <div class="mini-stat"><span class="num" id="stat-users">–</span><span class="lbl">Travelers</span></div>
-  <div class="mini-stat"><span class="num" id="stat-routes">–</span><span class="lbl">Cities</span></div>
-  <div class="mini-stat"><span class="num" id="stat-matches">–</span><span class="lbl">Connected</span></div>
+<!-- PAGE 1: TRAVELLERS WELCOME LANDING WITH 2D ANIMATED TRAVEL SCENE -->
+<div class="view-page view-active" id="landing-view">
+  <svg class="scene-2d-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sunGlow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fde68a" stop-opacity="0.75"/>
+        <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="hill1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#7dd3fc"/>
+        <stop offset="100%" stop-color="#38bdf8"/>
+      </linearGradient>
+      <linearGradient id="hill2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#6ee7b7"/>
+        <stop offset="100%" stop-color="#10b981"/>
+      </linearGradient>
+      <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#bae6fd"/>
+        <stop offset="100%" stop-color="#7dd3fc"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Warm Morning Sun -->
+    <circle cx="1160" cy="170" r="95" fill="url(#sunGlow)"/>
+    <circle cx="1160" cy="170" r="46" fill="#fef08a" opacity="0.9"/>
+
+    <!-- Drifting 2D Clouds -->
+    <g class="anim-cloud-1" opacity="0.85">
+      <path d="M180 175c0-22 18-40 40-40 16 0 30 9 36 22 6-4 13-6 21-6 20 0 36 16 36 36H180v-12z" fill="#ffffff"/>
+      <path d="M880 135c0-18 15-32 33-32 13 0 25 7 30 18 5-3 11-5 17-5 16 0 29 13 29 29H880v-10z" fill="#ffffff"/>
+    </g>
+    <g class="anim-cloud-2" opacity="0.72">
+      <path d="M520 215c0-16 13-29 29-29 12 0 22 7 27 16 4-2 9-4 15-4 14 0 26 12 26 26H520v-9z" fill="#ffffff"/>
+      <path d="M1240 260c0-18 14-32 32-32 13 0 24 8 29 18 5-3 10-4 16-4 15 0 28 12 28 28h-105v-10z" fill="#ffffff"/>
+    </g>
+
+    <!-- Distant Layered Mountains -->
+    <path d="M0 640 L210 470 L430 610 L690 430 L960 590 L1220 450 L1440 580 L1440 900 L0 900 Z" fill="#bae6fd" opacity="0.55"/>
+    <path d="M0 690 L180 560 L380 680 L610 540 L890 670 L1150 530 L1440 650 L1440 900 L0 900 Z" fill="url(#hill1)" opacity="0.45"/>
+
+    <!-- Animated Hot-Air Balloon (Left Sky) -->
+    <g class="anim-balloon">
+      <path d="M220 310 C180 260, 180 205, 220 185 C260 205, 260 260, 220 310 Z" fill="#0284c7"/>
+      <path d="M220 310 C198 260, 198 205, 220 185 C242 205, 242 260, 220 310 Z" fill="#38bdf8"/>
+      <path d="M220 310 C210 260, 210 205, 220 185 C230 205, 230 260, 220 310 Z" fill="#fde68a"/>
+      <line x1="210" y1="310" x2="213" y2="332" stroke="#0a2540" stroke-width="1.5"/>
+      <line x1="230" y1="310" x2="227" y2="332" stroke="#0a2540" stroke-width="1.5"/>
+      <rect x="210" y="332" width="20" height="14" rx="3" fill="#f59e0b"/>
+    </g>
+
+    <!-- Second Smaller Balloon (Right Sky) -->
+    <g class="anim-balloon" style="animation-delay:-3s;">
+      <path d="M1230 390 C1202 352, 1202 310, 1230 295 C1258 310, 1258 352, 1230 390 Z" fill="#10b981"/>
+      <path d="M1230 390 C1216 352, 1216 310, 1230 295 C1244 310, 1244 352, 1230 390 Z" fill="#6ee7b7"/>
+      <rect x="1222" y="404" width="16" height="11" rx="2.5" fill="#0284c7"/>
+    </g>
+
+    <!-- Coastal Water & Animated Sailboat -->
+    <path d="M0 740 Q360 710 720 745 T1440 735 L1440 900 L0 900 Z" fill="url(#seaGrad)" opacity="0.8"/>
+    <g class="anim-boat">
+      <path d="M1070 745 L1170 745 L1155 768 L1085 768 Z" fill="#0284c7"/>
+      <path d="M1118 745 L1118 665 L1162 738 Z" fill="#ffffff"/>
+      <path d="M1115 745 L1115 680 L1082 738 Z" fill="#fde68a"/>
+    </g>
+
+    <!-- Foreground Green Travel Hills & Illustrated Backpacker Travellers -->
+    <path d="M0 780 Q280 710 560 790 T1120 790 Q1300 760 1440 795 L1440 900 L0 900 Z" fill="url(#hill2)"/>
+
+    <!-- Illustrated Traveller 1 (Left Foreground with Backpack) -->
+    <g class="anim-walker">
+      <rect x="242" y="742" width="18" height="28" rx="6" fill="#f59e0b"/>
+      <circle cx="264" cy="726" r="11" fill="#0a2540"/>
+      <rect x="255" y="738" width="18" height="36" rx="7" fill="#0284c7"/>
+      <line x1="259" y1="774" x2="256" y2="800" stroke="#0a2540" stroke-width="4" stroke-linecap="round"/>
+      <line x1="269" y1="774" x2="274" y2="800" stroke="#0a2540" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Illustrated Traveller 2 (Walking Together) -->
+    <g class="anim-walker" style="animation-delay:-0.9s;">
+      <rect x="306" y="746" width="16" height="26" rx="5" fill="#f43f5e"/>
+      <circle cx="298" cy="730" r="10.5" fill="#0a2540"/>
+      <rect x="289" y="742" width="18" height="34" rx="7" fill="#10b981"/>
+      <line x1="294" y1="776" x2="291" y2="800" stroke="#0a2540" stroke-width="4" stroke-linecap="round"/>
+      <line x1="302" y1="776" x2="306" y2="800" stroke="#0a2540" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </svg>
+
+  <div class="landing-card">
+    <div class="landing-badge"><span id="landing-badge-icon"></span> Travel Buddy Finder</div>
+    <h1>Are you searching for a <span>companion to travel?</span></h1>
+    <p>Answer 3 quick questions about your trip, preview your 3D flight across the globe, and connect with compatible travelers.</p>
+    <div class="landing-actions">
+      <button class="btn btn-primary landing-btn-yes" onclick="startQA()">
+        <span id="yes-btn-icon"></span> Yes, Find My Companion
+      </button>
+      <button class="btn btn-outline landing-btn-no" onclick="showExploringTip()">
+        No, Just Exploring
+      </button>
+    </div>
+    <div class="no-explore-box" id="no-explore-box">
+      <strong>Solo Explorer Mode:</strong> You can still spin our live 3D Earth, inspect city routes, and see where travelers are heading—no sign-up needed.
+      <div style="margin-top:10px;">
+        <button class="btn btn-mint" style="padding:8px 16px;font-size:12.5px;" onclick="enterGlobe(false)">Open 3D Earth Anyway</button>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- BOTTOM-LEFT: SEARCH COMPANION -->
-<div class="search-dock">
-  <div class="dock-title">
-    <span>🔎 Search Companion</span>
-    <span style="font-size:11px;color:var(--primary);font-weight:700;">Click globe points!</span>
+<!-- Q&A WIZARD MODAL (Triggered on "Yes") -->
+<div class="modal-overlay" id="qa-modal">
+  <div class="modal" style="width:480px;text-align:center;">
+    <div class="modal-head">
+      <h3><span id="qa-head-icon"></span> Quick Trip Q&amp;A</h3>
+      <button class="drawer-close" onclick="closeModalById('qa-modal')">X</button>
+    </div>
+    <div class="qa-step-dots">
+      <div class="qa-dot active" id="qad-1"></div>
+      <div class="qa-dot" id="qad-2"></div>
+      <div class="qa-dot" id="qad-3"></div>
+    </div>
+
+    <!-- Step 1: Starting From -->
+    <div id="qa-step-1">
+      <h4 style="margin:0 0 6px;font-family:var(--font-display);font-size:17px;">Where are you travelling from?</h4>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">We will draw your 3D flight path from this city.</p>
+      <div class="qa-opt-grid">
+        <span class="qa-opt" onclick="pickQaOrigin('Mumbai', this)">Mumbai</span>
+        <span class="qa-opt" onclick="pickQaOrigin('Delhi', this)">Delhi</span>
+        <span class="qa-opt" onclick="pickQaOrigin('London', this)">London</span>
+        <span class="qa-opt" onclick="pickQaOrigin('NYC', this)">NYC</span>
+        <span class="qa-opt" onclick="pickQaOrigin('Singapore', this)">Singapore</span>
+      </div>
+      <div class="field"><input type="text" id="qa-origin-input" value="Mumbai" placeholder="Or type your starting city..."></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px;">
+        <button class="btn btn-outline" onclick="skipQA()">Skip Q&amp;A</button>
+        <button class="btn btn-primary" onclick="qaNext(2)">Next Question</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Destination -->
+    <div id="qa-step-2" style="display:none;">
+      <h4 style="margin:0 0 6px;font-family:var(--font-display);font-size:17px;">Where are you travelling to?</h4>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Pick a dream destination or enter any city.</p>
+      <div class="qa-opt-grid">
+        <span class="qa-opt" onclick="pickQaDest('Tokyo', this)">Tokyo</span>
+        <span class="qa-opt" onclick="pickQaDest('Paris', this)">Paris</span>
+        <span class="qa-opt" onclick="pickQaDest('Bali', this)">Bali</span>
+        <span class="qa-opt" onclick="pickQaDest('London', this)">London</span>
+        <span class="qa-opt" onclick="pickQaDest('Dubai', this)">Dubai</span>
+      </div>
+      <div class="field"><input type="text" id="qa-dest-input" value="Tokyo" placeholder="Or type destination city..."></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px;">
+        <button class="btn btn-outline" onclick="qaNext(1)">Back</button>
+        <button class="btn btn-primary" onclick="qaNext(3)">Next Question</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Travel Preference -->
+    <div id="qa-step-3" style="display:none;">
+      <h4 style="margin:0 0 6px;font-family:var(--font-display);font-size:17px;">What travel vibe do you prefer?</h4>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">We will match you with companions who share your style.</p>
+      <div class="qa-opt-grid">
+        <span class="qa-opt selected" onclick="pickQaVibe('', this)">Any Style</span>
+        <span class="qa-opt" onclick="pickQaVibe('Adventure', this)">Adventure</span>
+        <span class="qa-opt" onclick="pickQaVibe('Cultural', this)">Cultural</span>
+        <span class="qa-opt" onclick="pickQaVibe('Budget', this)">Budget</span>
+        <span class="qa-opt" onclick="pickQaVibe('Luxury', this)">Luxury</span>
+        <span class="qa-opt" onclick="pickQaVibe('Solo Explorer', this)">Solo Explorer</span>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:18px;">
+        <button class="btn btn-outline" onclick="qaNext(2)">Back</button>
+        <button class="btn btn-mint" onclick="finishQA()">Launch My 3D Route</button>
+      </div>
+    </div>
   </div>
-  <p class="dock-sub">Select a city point or travelling string on the 3D Earth, or search below.</p>
-  <div class="quick-chips" id="quick-city-chips"></div>
-  <div class="field">
-    <label>Destination</label>
-    <input type="text" id="s-dest" placeholder="e.g. Tokyo, Paris, Bali">
-  </div>
-  <div class="field">
-    <label>Travel Style</label>
-    <select id="s-style">
-      <option value="">All Styles</option>
-      <option>Adventure</option><option>Budget</option><option>Luxury</option><option>Cultural</option><option>Solo Explorer</option>
-    </select>
-  </div>
-  <button class="btn btn-primary btn-full" onclick="searchCompanions()">🌍 Find Companions</button>
 </div>
 
-<!-- BOTTOM-CENTER: GLOBE CONTROLS -->
-<div class="globe-controls">
-  <button class="ctrl-btn active" id="btn-spin" onclick="toggleSpin()">⟳ Auto-Spin: On</button>
-  <button class="ctrl-btn" onclick="resetGlobeView()">🎯 Reset View</button>
-  <button class="ctrl-btn" onclick="openConnectionsModal()">📬 Queue (<span id="ctrl-queue">0</span>)</button>
-</div>
+<!-- PAGE 2: 3D EARTH GLOBE EXPERIENCE -->
+<div class="view-page view-hidden" id="globe-view">
+  <div id="globe-stage"></div>
 
-<!-- RIGHT DRAWER: PEOPLE ON TRAVELLING STRINGS & ROUTE BFS -->
-<div class="side-drawer" id="side-drawer">
-  <div class="drawer-head">
-    <h3 id="drawer-title">📍 Travelers &amp; Routes</h3>
-    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  <!-- Guided Banner after clicking "Yes" -->
+  <div class="guide-banner" id="guide-banner">
+    <span id="guide-icon"></span>
+    <span><strong>Quick Guide:</strong> 1. Click any city point on the Earth · 2. Preview your 3D flight · 3. Click Connect to chat</span>
+    <button class="drawer-close" onclick="document.getElementById('guide-banner').classList.remove('show')">X</button>
   </div>
-  <div class="drawer-body" id="drawer-body"></div>
+
+  <!-- TOP-LEFT STATS + VIBE FILTERS -->
+  <div class="hud-left-stack">
+    <div class="hud-stats">
+      <div class="mini-stat"><span class="num" id="stat-users">–</span><span class="lbl">Travelers</span></div>
+      <div class="mini-stat"><span class="num" id="stat-routes">–</span><span class="lbl">Cities</span></div>
+      <div class="mini-stat"><span class="num" id="stat-matches">–</span><span class="lbl">Connected</span></div>
+    </div>
+    <div class="vibe-bar" id="vibe-bar">
+      <span class="vibe-pill active" onclick="setVibeFilter('', this)">All Vibes</span>
+      <span class="vibe-pill" onclick="setVibeFilter('Adventure', this)">Adventure</span>
+      <span class="vibe-pill" onclick="setVibeFilter('Cultural', this)">Cultural</span>
+      <span class="vibe-pill" onclick="setVibeFilter('Budget', this)">Budget</span>
+      <span class="vibe-pill" onclick="setVibeFilter('Luxury', this)">Luxury</span>
+    </div>
+  </div>
+
+  <!-- COMPACT BOTTOM-LEFT: TRIP ROUTE BAR (Replaces Big Find Panel) -->
+  <div class="compact-dock">
+    <div class="compact-origin-row">
+      <span style="font-weight:700;display:inline-flex;align-items:center;gap:5px;"><span id="dock-search-icon"></span> Your City:</span>
+      <input type="text" id="my-city" value="Mumbai" placeholder="Starting city" onchange="updateMyCity(this.value)">
+    </div>
+    <div class="compact-search-row">
+      <input type="text" id="s-dest" placeholder="Jump to city (e.g. Tokyo, Paris)..." onkeydown="if(event.key==='Enter')searchCompanions()">
+      <button class="btn btn-primary" style="padding:8px 12px;font-size:12px;" onclick="searchCompanions()">Go</button>
+    </div>
+    <div class="quick-chips" id="quick-city-chips"></div>
+    <input type="hidden" id="s-style" value="">
+  </div>
+
+  <!-- BOTTOM-CENTER: GLOBE CONTROLS -->
+  <div class="globe-controls">
+    <button class="ctrl-btn active" id="btn-spin" onclick="toggleSpin()">Auto-Spin: On</button>
+    <button class="ctrl-btn" onclick="surpriseDestination()">Random City</button>
+    <button class="ctrl-btn" onclick="resetGlobeView()">Reset View</button>
+    <button class="ctrl-btn" onclick="openConnectionsModal()">Connections (<span id="ctrl-queue">0</span>)</button>
+  </div>
+
+  <!-- RIGHT DRAWER -->
+  <div class="side-drawer" id="side-drawer">
+    <div class="drawer-head">
+      <h3 id="drawer-title">Travelers &amp; Routes</h3>
+      <button class="drawer-close" onclick="closeDrawer()">X</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
 </div>
 
 <!-- LOG IN MODAL -->
 <div class="modal-overlay" id="login-modal">
   <div class="modal" style="width:430px;">
     <div class="modal-head">
-      <h3>👋 Log In to Travel Buddy</h3>
-      <button class="drawer-close" onclick="closeModalById('login-modal')">✕</button>
+      <h3><span id="login-head-icon"></span> Log In to Travel Buddy Finder</h3>
+      <button class="drawer-close" onclick="closeModalById('login-modal')">X</button>
     </div>
-    <p style="font-size:13px;color:var(--muted);margin-top:0;">Enter your registered email or pick a demo traveler profile to get personalized compatibility scores.</p>
+    <p style="font-size:13px;color:var(--muted);margin-top:0;">Sign in with your email or pick an active traveler profile to unlock personalized match scores.</p>
     <div class="field">
       <label>Email Address</label>
       <input type="email" id="login-email" placeholder="e.g. arjun@mail.com">
@@ -631,8 +1083,8 @@ html, body {
 <div class="modal-overlay" id="signup-modal">
   <div class="modal">
     <div class="modal-head">
-      <h3>✈ Sign Up — Create Traveler Profile</h3>
-      <button class="drawer-close" onclick="closeModalById('signup-modal')">✕</button>
+      <h3><span id="signup-head-icon"></span> Sign Up — Join the Globe</h3>
+      <button class="drawer-close" onclick="closeModalById('signup-modal')">X</button>
     </div>
     <div class="two-col">
       <div class="field"><label>Full Name *</label><input type="text" id="r-name" placeholder="e.g. Santhosh T"></div>
@@ -653,37 +1105,31 @@ html, body {
       <div class="field"><label>Start Date</label><input type="date" id="r-start"></div>
     </div>
 
-    <!-- Email & Mobile OTP -->
     <div class="otp-row">
       <div class="field"><label>Email *</label><input type="email" id="r-email" placeholder="you@email.com"></div>
-      <button class="btn btn-outline" onclick="sendOtp('email')">📧 Send OTP</button>
+      <button class="btn btn-outline" onclick="sendOtp('email')">Send Code</button>
     </div>
-    <div id="email-otp-area" style="display:none;">
-      <div class="otp-boxes" id="email-otp-boxes"></div>
-    </div>
+    <div id="email-otp-area" style="display:none;"><div class="otp-boxes" id="email-otp-boxes"></div></div>
     <div class="msg" id="msg-email-otp"></div>
 
     <div class="otp-row" style="margin-top:8px;">
       <div class="field"><label>Mobile *</label><input type="tel" id="r-phone" placeholder="+91 98765 43210"></div>
-      <button class="btn btn-outline" onclick="sendOtp('mobile')">📱 Send OTP</button>
+      <button class="btn btn-outline" onclick="sendOtp('mobile')">Send Code</button>
     </div>
-    <div id="mobile-otp-area" style="display:none;">
-      <div class="otp-boxes" id="mobile-otp-boxes"></div>
-    </div>
+    <div id="mobile-otp-area" style="display:none;"><div class="otp-boxes" id="mobile-otp-boxes"></div></div>
     <div class="msg" id="msg-mobile-otp"></div>
 
-    <!-- Photo -->
     <div class="camera-box" style="margin-top:12px;">
       <div class="camera-preview">
         <video id="camera-video" autoplay playsinline></video>
         <canvas id="camera-canvas" style="display:none;"></canvas>
         <img id="photo-preview-img" alt="Preview">
-        <span id="camera-placeholder" style="font-size:12.5px;color:var(--muted);">📷 Capture selfie or upload photo *</span>
+        <span id="camera-placeholder" style="font-size:12.5px;color:var(--muted);">Capture live selfie or upload photo *</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-outline" id="btn-open-cam" onclick="openCamera()">📷 Camera</button>
-        <button class="btn btn-mint" id="btn-snap" style="display:none;" onclick="snapPhoto()">📸 Take Photo</button>
-        <label class="btn btn-outline" style="cursor:pointer;">📁 Upload <input type="file" accept="image/*" style="display:none;" onchange="handleFileUpload(event)"></label>
+        <button class="btn btn-outline" id="btn-open-cam" onclick="openCamera()">Open Camera</button>
+        <button class="btn btn-mint" id="btn-snap" style="display:none;" onclick="snapPhoto()">Take Photo</button>
+        <label class="btn btn-outline" style="cursor:pointer;">Upload Photo <input type="file" accept="image/*" style="display:none;" onchange="handleFileUpload(event)"></label>
       </div>
     </div>
 
@@ -694,27 +1140,38 @@ html, body {
     <label style="display:flex;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:14px;cursor:pointer;">
       <input type="checkbox" id="chk-safety"> I agree to meet in public places and follow community safety rules.
     </label>
-    <button class="btn btn-primary btn-full" onclick="registerUser()">✈ Create Profile &amp; Join Globe</button>
+    <button class="btn btn-primary btn-full" onclick="registerUser()">Create Profile &amp; Join Globe</button>
     <div class="msg" id="msg-reg"></div>
   </div>
 </div>
 
-<!-- CONNECTIONS MODAL (QUEUE + STACK + MATCHES) -->
+<!-- CONNECTIONS MODAL -->
 <div class="modal-overlay" id="connections-modal">
   <div class="modal">
     <div class="modal-head">
-      <h3>🤝 Connections &amp; Request Queue</h3>
-      <button class="drawer-close" onclick="closeModalById('connections-modal')">✕</button>
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="processNextQueue()">⚡ Process Next (FIFO)</button>
-      <button class="btn btn-coral" onclick="undoLastQueue()">↩ Undo Last (LIFO)</button>
+      <h3><span id="conn-head-icon"></span> Your Travel Connections</h3>
+      <button class="drawer-close" onclick="closeModalById('connections-modal')">X</button>
     </div>
     <div class="msg" id="msg-conn"></div>
-    <h4 style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:14px 0 8px;">Pending Requests</h4>
+    <h4 style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:6px 0 8px;">Pending Requests</h4>
     <div id="pending-conn-list"></div>
-    <h4 style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:16px 0 8px;">Connected &amp; History</h4>
+    <h4 style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:16px 0 8px;">Connected Companions</h4>
     <div id="history-conn-list"></div>
+  </div>
+</div>
+
+<!-- TRIP CHAT MODAL -->
+<div class="modal-overlay" id="chat-modal">
+  <div class="modal" style="width:440px;">
+    <div class="modal-head">
+      <h3 id="chat-title">Trip Chat</h3>
+      <button class="drawer-close" onclick="closeModalById('chat-modal')">X</button>
+    </div>
+    <div id="chat-messages" style="height:260px;overflow-y:auto;background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="chat-input" placeholder="Say hello and plan your trip..." style="flex:1;padding:10px 12px;border:1px solid #bae6fd;border-radius:10px;font-size:13px;" onkeydown="if(event.key==='Enter')sendChatMessage()">
+      <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+    </div>
   </div>
 </div>
 
@@ -722,11 +1179,11 @@ html, body {
 <div class="modal-overlay" id="safety-modal">
   <div class="modal" style="width:460px;">
     <div class="modal-head">
-      <h3>🛡 Travel Safety Centre</h3>
-      <button class="drawer-close" onclick="closeModalById('safety-modal')">✕</button>
+      <h3><span id="safety-head-icon"></span> Travel Safety Centre</h3>
+      <button class="drawer-close" onclick="closeModalById('safety-modal')">X</button>
     </div>
     <div style="background:#ffe4e6;color:#9f1239;padding:12px 14px;border-radius:12px;font-size:13px;margin-bottom:14px;">
-      <strong>🚨 Emergency:</strong> Call <strong>112</strong> (India) or <strong>911</strong> (International).
+      <strong>Emergency:</strong> Call <strong>112</strong> (India) or <strong>911</strong> (International) immediately.
     </div>
     <div class="field"><label>Report a Traveler</label><input type="text" id="rpt-name" placeholder="Traveler name"></div>
     <div class="field">
@@ -736,12 +1193,210 @@ html, body {
         <option>Fake profile</option><option>Suspicious behaviour</option><option>Harassment</option><option>Scam attempt</option>
       </select>
     </div>
-    <button class="btn btn-coral btn-full" onclick="submitReport()">🚩 Submit Safety Report</button>
+    <button class="btn btn-coral btn-full" onclick="submitReport()">Submit Safety Report</button>
     <div class="msg" id="msg-report"></div>
   </div>
 </div>
 
 <script>
+/* ═══════════════════════════════════════════════
+   CUSTOM DESIGNED VECTOR EMOJI SYSTEM (Zero Unicode Emojis)
+═══════════════════════════════════════════════ */
+var ICONS = {
+  brandLogo: '<svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v12.5l-5.5 2-6-2-5.5 2V6.5z" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4.5v12.5M15 6.5v12.5" stroke="#7dd3fc" stroke-width="1.2"/><path d="M5 14c4-5 10-6 14-7.5" stroke="#fde68a" stroke-width="1.6" stroke-dasharray="2.5 2.5" stroke-linecap="round"/><path d="M20.5 5.5l-5 1.8 1.6 1.5-1.4 1.9 2.1-.6 2.7-4.6z" fill="#ffffff"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#e0f2fe" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h18M3 15h18" stroke="currentColor" stroke-width="1.4"/></svg>',
+  plane: '<svg viewBox="0 0 24 24" fill="none"><path d="M21 3L10 14M21 3l-6.5 18-4-7.5L3 9.5 21 3z" fill="#bae6fd" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" fill="#e0f2fe" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  connect: '<svg viewBox="0 0 24 24" fill="none"><circle cx="7" cy="9" r="3.2" fill="#bae6fd" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="9" r="3.2" fill="#a7f3d0" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 19c.6-2.8 2.7-4 4.5-4s3.9 1.2 4.5 4M12.5 19c.6-2.8 2.7-4 4.5-4s3.9 1.2 4.5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l7.5 3v6.2c0 4.8-3.2 8.7-7.5 9.8-4.3-1.1-7.5-5-7.5-9.8V5.5L12 2.5z" fill="#d1fae5" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2 2 4-4" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 21s-6-5.4-6-10.5a6 6 0 1112 0C18 15.6 12 21 12 21z" fill="#bae6fd" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10.5" r="2.2" fill="currentColor"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H9l-4.5 4v-4A2.5 2.5 0 014 13.5v-8z" fill="#e0f2fe" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="12" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" fill="#fde68a" stroke="#d97706" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  style: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#e0f2fe" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2 5.5-5 1.5 2-5.5 5-1.5z" fill="#0284c7"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="#e0f2fe" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" fill="#bae6fd" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c1.2-3.5 4.2-5 7.5-5s6.3 1.5 7.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+function ce(name, cls) {
+  return '<span class="ce ' + (cls || '') + '">' + (ICONS[name] || '') + '</span>';
+}
+
+function hydrateStaticIcons() {
+  var map = {
+    'brand-icon-slot': ce('brandLogo', 'ce-lg'),
+    'landing-badge-icon': ce('brandLogo'),
+    'yes-btn-icon': ce('plane'),
+    'qa-head-icon': ce('spark'),
+    'guide-icon': ce('spark'),
+    'ticker-icon': ce('plane'),
+    'btn-icon-conn': ce('connect'),
+    'btn-icon-safety': ce('shield'),
+    'dock-search-icon': ce('pin'),
+    'login-head-icon': ce('user'),
+    'signup-head-icon': ce('plane'),
+    'conn-head-icon': ce('connect'),
+    'safety-head-icon': ce('shield')
+  };
+  Object.keys(map).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = map[id];
+  });
+}
+
+var _qaVibe = '';
+function startQA() {
+  document.getElementById('qa-origin-input').value = myOriginCity || 'Mumbai';
+  qaNext(1);
+  document.getElementById('qa-modal').classList.add('open');
+}
+function qaNext(step) {
+  [1, 2, 3].forEach(function(i) {
+    document.getElementById('qa-step-' + i).style.display = (i === step) ? 'block' : 'none';
+    document.getElementById('qad-' + i).classList.toggle('active', i <= step);
+  });
+}
+function pickQaOrigin(city, el) {
+  document.getElementById('qa-origin-input').value = city;
+  el.parentElement.querySelectorAll('.qa-opt').forEach(function(x){ x.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+function pickQaDest(city, el) {
+  document.getElementById('qa-dest-input').value = city;
+  el.parentElement.querySelectorAll('.qa-opt').forEach(function(x){ x.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+function pickQaVibe(vibe, el) {
+  _qaVibe = vibe;
+  el.parentElement.querySelectorAll('.qa-opt').forEach(function(x){ x.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+function skipQA() {
+  closeModalById('qa-modal');
+  enterGlobe(true);
+}
+function finishQA() {
+  var origin = document.getElementById('qa-origin-input').value.trim() || 'Mumbai';
+  var dest   = document.getElementById('qa-dest-input').value.trim() || 'Tokyo';
+  updateMyCity(origin);
+  var mc = document.getElementById('my-city');
+  if (mc) mc.value = origin;
+  activeVibe = _qaVibe;
+  document.getElementById('s-style').value = _qaVibe;
+  document.querySelectorAll('.vibe-pill').forEach(function(p) {
+    p.classList.toggle('active', (_qaVibe === '' && p.textContent === 'All Vibes') || p.textContent === _qaVibe);
+  });
+  closeModalById('qa-modal');
+  enterGlobe(true);
+  launchPersonalFlight(dest, '');
+  openDrawerForCity(dest);
+}
+
+function enterGlobe(withGuide) {
+  document.getElementById('landing-view').classList.remove('view-active');
+  document.getElementById('landing-view').classList.add('view-hidden');
+  document.getElementById('globe-view').classList.remove('view-hidden');
+  document.getElementById('globe-view').classList.add('view-active');
+  document.querySelector('.hud-top').classList.add('visible');
+  document.getElementById('btn-back-home').style.display = 'inline-flex';
+  if (withGuide) {
+    document.getElementById('guide-banner').classList.add('show');
+  }
+}
+
+function goLanding() {
+  document.getElementById('globe-view').classList.remove('view-active');
+  document.getElementById('globe-view').classList.add('view-hidden');
+  document.getElementById('landing-view').classList.remove('view-hidden');
+  document.getElementById('landing-view').classList.add('view-active');
+  document.querySelector('.hud-top').classList.remove('visible');
+  document.getElementById('btn-back-home').style.display = 'none';
+}
+
+function showExploringTip() {
+  document.getElementById('no-explore-box').style.display = 'block';
+}
+
+/* ═══════════════════════════════════════════════
+   ANIMATED COOL DAYLIGHT SKY BACKGROUND
+═══════════════════════════════════════════════ */
+function initSkyBackground() {
+  var canvas = document.getElementById('sky-canvas');
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width = window.innerWidth;
+  var h = canvas.height = window.innerHeight;
+  var mx = 0.5, my = 0.5;
+
+  window.addEventListener('resize', function() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  });
+  window.addEventListener('pointermove', function(e) {
+    mx = e.clientX / w; my = e.clientY / h;
+  });
+
+  var orbs = [
+    { x: 0.16, y: 0.20, r: 420, color: 'rgba(56, 189, 248, 0.24)', vx: 0.00018, vy: 0.00014 },
+    { x: 0.84, y: 0.24, r: 460, color: 'rgba(45, 212, 191, 0.18)', vx: -0.00015, vy: 0.00016 },
+    { x: 0.72, y: 0.82, r: 440, color: 'rgba(167, 139, 250, 0.14)', vx: -0.00014, vy: -0.00015 },
+    { x: 0.24, y: 0.80, r: 380, color: 'rgba(251, 191, 36, 0.11)', vx: 0.00016, vy: -0.00012 },
+    { x: 0.50, y: 0.50, r: 500, color: 'rgba(125, 211, 252, 0.18)', vx: 0.00008, vy: 0.00008 }
+  ];
+
+  var tick = 0;
+
+  function frame() {
+    requestAnimationFrame(frame);
+    tick += 0.006;
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Fluid Stripe-style light-mode gradient mesh
+    orbs.forEach(function(o, idx) {
+      o.x += o.vx; o.y += o.vy;
+      if (o.x < 0.05 || o.x > 0.95) o.vx *= -1;
+      if (o.y < 0.05 || o.y > 0.95) o.vy *= -1;
+      var ox = (o.x + (mx - 0.5) * 0.05) * w;
+      var oy = (o.y + (my - 0.5) * 0.05) * h;
+      var rad = o.r * (1 + Math.sin(tick + idx) * 0.06);
+      var g = ctx.createRadialGradient(ox, oy, 10, ox, oy, rad);
+      g.addColorStop(0, o.color);
+      g.addColorStop(0.55, o.color.replace(/[\d.]+\)$/, '0.06)'));
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 2. Subtle spatial dot-matrix grid (Apple Maps / Stripe aesthetic)
+    var gap = 42;
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.08)';
+    for (var gx = (w % gap) / 2; gx < w; gx += gap) {
+      for (var gy = (h % gap) / 2; gy < h; gy += gap) {
+        ctx.fillRect(gx, gy, 1.5, 1.5);
+      }
+    }
+
+    // 3. Delicate concentric orbital rings centered behind the 3D Earth
+    var cx = w / 2 + (mx - 0.5) * 18;
+    var cy = h / 2 + (my - 0.5) * 18;
+    var baseR = Math.min(w, h) * 0.30;
+    [1.15, 1.45, 1.78].forEach(function(mult, i) {
+      ctx.save();
+      ctx.strokeStyle = i === 1 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(2, 132, 199, 0.10)';
+      ctx.lineWidth = 1;
+      if (i === 1) ctx.setLineDash([5, 9]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR * mult, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+  frame();
+}
+
+/* ═══════════════════════════════════════════════
+   APP STATE & API
+═══════════════════════════════════════════════ */
 var API = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
   ? window.location.origin + '/api'
   : 'http://localhost:5000/api';
@@ -757,13 +1412,14 @@ var CITY_COORDS = {
 
 var allUsers = [];
 var backendGraph = {};
-var activeMatches = [];
+var activeVibe = '';
 var currentUserId = localStorage.getItem('tbf_user_id') ? Number(localStorage.getItem('tbf_user_id')) : null;
 var currentUserName = localStorage.getItem('tbf_user_name') || '';
 var currentUserEmail = localStorage.getItem('tbf_user_email') || '';
+var myOriginCity = localStorage.getItem('tbf_my_city') || 'Mumbai';
+var activeFlightTarget = null;
 var selectedCity = null;
 var autoSpin = true;
-
 var _emailVerified = false, _mobileVerified = false;
 var _cameraStream = null, _photoDataURL = null;
 
@@ -771,9 +1427,9 @@ function escHtml(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-function showToast(text) {
+function showToast(text, iconName) {
   var t = document.getElementById('toast');
-  t.textContent = text;
+  t.innerHTML = ce(iconName || 'check') + '<span>' + escHtml(text) + '</span>';
   t.classList.add('show');
   setTimeout(function() { t.classList.remove('show'); }, 3200);
 }
@@ -786,86 +1442,34 @@ function showMsg(id, text, type) {
 }
 
 function getCityCoords(name) {
-  if (CITY_COORDS[name]) return CITY_COORDS[name];
+  var clean = (name || '').split(',')[0].trim();
+  var lower = clean.toLowerCase();
+  var foundKey = Object.keys(CITY_COORDS).find(function(k) { return k.toLowerCase() === lower; });
+  if (foundKey) return CITY_COORDS[foundKey];
   var h = 0;
-  for (var i = 0; i < name.length; i++) h = ((h << 5) - h) + name.charCodeAt(i);
+  for (var i = 0; i < lower.length; i++) h = ((h << 5) - h) + lower.charCodeAt(i);
   return [(Math.abs(h) % 100) - 50, (Math.abs(h * 7) % 300) - 150];
 }
 
 /* ═══════════════════════════════════════════════
-   REALISTIC PROCEDURAL EARTH TEXTURE (2048x1024)
-═══════════════════════════════════════════════ */
-function createRealisticEarthTexture() {
-  var c = document.createElement('canvas');
-  c.width = 2048; c.height = 1024;
-  var ctx = c.getContext('2d');
-
-  // Ocean gradient
-  var ocean = ctx.createLinearGradient(0, 0, 0, c.height);
-  ocean.addColorStop(0, '#7dd3fc');
-  ocean.addColorStop(0.12, '#0284c7');
-  ocean.addColorStop(0.5, '#0369a1');
-  ocean.addColorStop(0.88, '#0284c7');
-  ocean.addColorStop(1, '#bae6fd');
-  ctx.fillStyle = ocean;
-  ctx.fillRect(0, 0, c.width, c.height);
-
-  function lonLatToXY(lon, lat) {
-    return [(lon + 180) / 360 * c.width, (90 - lat) / 180 * c.height];
-  }
-
-  function drawContinent(pts, fill) {
-    ctx.beginPath();
-    pts.forEach(function(p, idx) {
-      var xy = lonLatToXY(p[0], p[1]);
-      if (idx === 0) ctx.moveTo(xy[0], xy[1]);
-      else ctx.lineTo(xy[0], xy[1]);
-    });
-    ctx.closePath();
-    ctx.save();
-    ctx.shadowColor = 'rgba(125, 211, 252, 0.75)';
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  }
-
-  var landGrad = ctx.createLinearGradient(0, 120, 0, 900);
-  landGrad.addColorStop(0, '#86efac');
-  landGrad.addColorStop(0.35, '#22c55e');
-  landGrad.addColorStop(0.65, '#4ade80');
-  landGrad.addColorStop(1, '#fde68a');
-
-  // North America
-  drawContinent([[-168,66],[-140,70],[-110,72],[-82,66],[-55,52],[-66,44],[-80,25],[-95,18],[-84,10],[-92,14],[-105,20],[-118,32],[-125,48],[-148,60]], landGrad);
-  // Greenland
-  drawContinent([[-52,82],[-22,82],[-18,70],[-44,60],[-56,68]], '#e0f2fe');
-  // South America
-  drawContinent([[-80,10],[-62,11],[-35,-6],[-40,-22],[-55,-35],[-68,-54],[-74,-44],[-71,-18],[-81,-4]], landGrad);
-  // Europe
-  drawContinent([[-10,36],[4,44],[-4,50],[10,56],[26,70],[55,68],[60,52],[40,46],[28,40],[14,38]], landGrad);
-  // Africa
-  drawContinent([[-17,15],[-6,35],[10,37],[32,31],[43,12],[51,11],[40,-10],[32,-26],[18,-35],[12,-16],[9,4],[-8,5]], '#4ade80');
-  // Asia
-  drawContinent([[40,46],[60,52],[75,72],[135,70],[170,66],[160,54],[140,44],[122,36],[120,22],[104,2],[96,16],[78,8],[68,24],[52,26],[36,34]], landGrad);
-  // Australia
-  drawContinent([[114,-22],[130,-12],[144,-14],[153,-28],[146,-38],[132,-32],[115,-34]], '#86efac');
-  // Antarctica
-  drawContinent([[-180,-72],[-90,-70],[0,-72],[90,-70],[180,-72],[180,-90],[-180,-90]], '#f0f9ff');
-
-  return new THREE.CanvasTexture(c);
-}
-
-/* ═══════════════════════════════════════════════
-   3D INTERACTIVE GLOBE + TRAVELLING STRINGS
+   3D REAL EARTH + ANIMATED FLIGHT PULSES
 ═══════════════════════════════════════════════ */
 var scene, camera, renderer, globeGroup, dynamicGroup, raycaster, mouse;
 var clickableMeshes = [];
+var flightPulses = [];
+var personalFlight = null;
 var rotX = 0.25, rotY = -1.4, targetRotX = null, targetRotY = null;
 var isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
+
+function createFallbackEarthTexture() {
+  var c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  var ctx = c.getContext('2d');
+  var ocean = ctx.createLinearGradient(0, 0, 0, 512);
+  ocean.addColorStop(0, '#7dd3fc'); ocean.addColorStop(0.5, '#0369a1'); ocean.addColorStop(1, '#bae6fd');
+  ctx.fillStyle = ocean; ctx.fillRect(0, 0, 1024, 512);
+  return new THREE.CanvasTexture(c);
+}
 
 function latLonToVec3(lat, lon, r) {
   var phi = (90 - lat) * (Math.PI / 180);
@@ -879,10 +1483,7 @@ function latLonToVec3(lat, lon, r) {
 
 function init3DEarth() {
   var stage = document.getElementById('globe-stage');
-  if (!window.THREE) {
-    stage.innerHTML = '<div style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--primary);font-weight:700;">3D Globe requires Three.js CDN</div>';
-    return;
-  }
+  if (!window.THREE) return;
 
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
@@ -893,7 +1494,7 @@ function init3DEarth() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   stage.appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.92));
   var sun = new THREE.DirectionalLight(0xffffff, 1.15);
   sun.position.set(5, 3, 5);
   scene.add(sun);
@@ -903,23 +1504,32 @@ function init3DEarth() {
 
   var R = 1.08;
   var earthMat = new THREE.MeshPhongMaterial({
-    map: createRealisticEarthTexture(),
-    specular: new THREE.Color(0x7dd3fc),
-    shininess: 18
+    map: createFallbackEarthTexture(),
+    specular: new THREE.Color(0x93c5fd),
+    shininess: 16,
+    bumpScale: 0.028
   });
   globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 64), earthMat));
 
-  // Subtle cloud layer
-  var cloudMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(R + 0.015, 48, 48),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.06 })
-  );
+  var texLoader = new THREE.TextureLoader();
+  texLoader.setCrossOrigin('anonymous');
+  texLoader.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg', function(tex) {
+    earthMat.map = tex; earthMat.needsUpdate = true;
+  });
+  texLoader.load('https://unpkg.com/three-globe/example/img/earth-topology.png', function(bump) {
+    earthMat.bumpMap = bump; earthMat.needsUpdate = true;
+  });
+
+  var cloudMat = new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.15, depthWrite: false });
+  var cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(R + 0.018, 48, 48), cloudMat);
+  texLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_clouds_1024.png', function(ctex) {
+    cloudMat.map = ctex; cloudMat.alphaMap = ctex; cloudMat.opacity = 0.58; cloudMat.needsUpdate = true;
+  });
   globeGroup.add(cloudMesh);
 
-  // Atmospheric outer glow
   var atmosMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(R + 0.07, 48, 48),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.12, side: THREE.BackSide })
+    new THREE.SphereGeometry(R + 0.068, 48, 48),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.15, side: THREE.BackSide })
   );
   globeGroup.add(atmosMesh);
 
@@ -962,27 +1572,78 @@ function init3DEarth() {
         rotY += (targetRotY - rotY) * 0.08;
         rotX += (targetRotX - rotX) * 0.08;
       } else if (autoSpin) {
-        rotY += 0.0022;
+        rotY += 0.002;
       }
     }
     globeGroup.rotation.y = rotY;
     globeGroup.rotation.x = rotX;
-    cloudMesh.rotation.y += 0.0005;
+    cloudMesh.rotation.y += 0.00045;
+
+    // Animate glowing flight pulses along travelling strings
+    flightPulses.forEach(function(fp) {
+      fp.t = (fp.t + fp.speed) % 1;
+      var p = fp.curve.getPoint(fp.t);
+      fp.mesh.position.copy(p);
+    });
+
+    // Animate personal 3D airplane from My Point -> Selected Person's Point
+    if (personalFlight && personalFlight.plane) {
+      personalFlight.t = (personalFlight.t + 0.0045) % 1;
+      var pos = personalFlight.curve.getPoint(personalFlight.t);
+      var tangent = personalFlight.curve.getTangent(personalFlight.t).normalize();
+      personalFlight.plane.position.copy(pos);
+      personalFlight.plane.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tangent);
+    }
+
     renderer.render(scene, camera);
   }
   animate();
+}
+
+function makeGreatCircleCurve(vStart, vEnd, baseRadius, maxLift) {
+  var u1 = vStart.clone().normalize();
+  var u2 = vEnd.clone().normalize();
+  var dot = Math.max(-1, Math.min(1, u1.dot(u2)));
+  var omega = Math.acos(dot);
+  var pts = [];
+  var steps = 40;
+  for (var i = 0; i <= steps; i++) {
+    var t = i / steps;
+    var dir;
+    if (omega < 0.001) {
+      dir = u1.clone();
+    } else if (Math.abs(omega - Math.PI) < 0.01) {
+      // Antipodal fallback: bend through north pole slightly
+      dir = u1.clone().lerp(new THREE.Vector3(0, 1, 0), Math.sin(Math.PI * t)).normalize();
+    } else {
+      var s1 = Math.sin((1 - t) * omega) / Math.sin(omega);
+      var s2 = Math.sin(t * omega) / Math.sin(omega);
+      dir = u1.clone().multiplyScalar(s1).add(u2.clone().multiplyScalar(s2)).normalize();
+    }
+    var r = baseRadius + maxLift * Math.sin(Math.PI * t);
+    pts.push(dir.multiplyScalar(r));
+  }
+  return new THREE.CatmullRomCurve3(pts);
 }
 
 function rebuildGlobeObjects() {
   if (!dynamicGroup) return;
   while (dynamicGroup.children.length) dynamicGroup.remove(dynamicGroup.children[0]);
   clickableMeshes = [];
+  flightPulses = [];
+  personalFlight = null;
 
   var R = 1.08;
+  var PIN_R = R + 0.026;
   var cities = Object.keys(backendGraph || {});
   if (!cities.length) cities = Object.keys(CITY_COORDS);
+  if (myOriginCity && !cities.some(function(c){ return c.toLowerCase() === myOriginCity.toLowerCase(); })) {
+    cities.push(myOriginCity);
+  }
+  if (activeFlightTarget && !cities.some(function(c){ return c.toLowerCase() === activeFlightTarget.toLowerCase(); })) {
+    cities.push(activeFlightTarget);
+  }
 
-  // Draw travelling strings (curved flight arcs)
   var drawn = {};
   cities.forEach(function(c1) {
     (backendGraph[c1] || []).forEach(function(c2) {
@@ -990,37 +1651,46 @@ function rebuildGlobeObjects() {
       if (drawn[key]) return;
       drawn[key] = true;
       var p1 = getCityCoords(c1), p2 = getCityCoords(c2);
-      var v1 = latLonToVec3(p1[0], p1[1], R + 0.02);
-      var v2 = latLonToVec3(p2[0], p2[1], R + 0.02);
+      var v1 = latLonToVec3(p1[0], p1[1], PIN_R);
+      var v2 = latLonToVec3(p2[0], p2[1], PIN_R);
       var dist = v1.distanceTo(v2);
-      var mid = v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(R + 0.14 + dist * 0.18);
-      var curve = new THREE.QuadraticBezierCurve3(v1, mid, v2);
-      var isHot = selectedCity && (c1 === selectedCity || c2 === selectedCity);
+      var curve = makeGreatCircleCurve(v1, v2, PIN_R, 0.05 + dist * 0.08);
+      var isHot = selectedCity && (c1.toLowerCase() === selectedCity.toLowerCase() || c2.toLowerCase() === selectedCity.toLowerCase());
 
-      var arcGeo = new THREE.TubeGeometry(curve, 28, isHot ? 0.0075 : 0.0045, 6, false);
+      var arcGeo = new THREE.TubeGeometry(curve, 32, isHot ? 0.0032 : 0.0018, 6, false);
       var arcMat = new THREE.MeshBasicMaterial({
-        color: isHot ? 0x10b981 : 0x06b6d4,
+        color: isHot ? 0x10b981 : 0x0ea5e9,
         transparent: true,
-        opacity: isHot ? 0.95 : 0.55
+        opacity: isHot ? 0.92 : 0.48
       });
       var arcMesh = new THREE.Mesh(arcGeo, arcMat);
       arcMesh.userData = { type: 'route', city1: c1, city2: c2 };
       dynamicGroup.add(arcMesh);
       clickableMeshes.push(arcMesh);
+
+      // Animated pulse bead travelling along each string
+      var pulseMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(isHot ? 0.011 : 0.0075, 8, 8),
+        new THREE.MeshBasicMaterial({ color: isHot ? 0xfbbf24 : 0xffffff })
+      );
+      dynamicGroup.add(pulseMesh);
+      flightPulses.push({ curve: curve, mesh: pulseMesh, t: Math.random(), speed: 0.004 + Math.random() * 0.003 });
     });
   });
 
-  // Draw city points
   cities.forEach(function(c) {
     var coords = getCityCoords(c);
-    var pos = latLonToVec3(coords[0], coords[1], R + 0.028);
+    var pos = latLonToVec3(coords[0], coords[1], PIN_R);
     var travelersHere = allUsers.filter(function(u) {
-      return (u.destination || '').toLowerCase().indexOf(c.toLowerCase()) !== -1;
+      var cityMatch = (u.destination || '').toLowerCase().indexOf(c.toLowerCase()) !== -1;
+      var vibeMatch = !activeVibe || u.travelStyle === activeVibe;
+      return cityMatch && vibeMatch;
     }).length;
-    var isSel = selectedCity === c;
-    var pinColor = isSel ? 0xf43f5e : (travelersHere > 0 ? 0x10b981 : 0x0284c7);
+    var isSel = selectedCity && c.toLowerCase() === selectedCity.toLowerCase();
+    var isOrigin = myOriginCity && c.toLowerCase() === myOriginCity.toLowerCase();
+    var pinColor = isOrigin ? 0xf59e0b : (isSel ? 0xf43f5e : (travelersHere > 0 ? 0x10b981 : 0x0284c7));
     var pin = new THREE.Mesh(
-      new THREE.SphereGeometry(isSel ? 0.036 : 0.026, 16, 16),
+      new THREE.SphereGeometry((isSel || isOrigin) ? 0.028 : 0.020, 16, 16),
       new THREE.MeshBasicMaterial({ color: pinColor })
     );
     pin.position.copy(pos);
@@ -1028,17 +1698,65 @@ function rebuildGlobeObjects() {
     dynamicGroup.add(pin);
     clickableMeshes.push(pin);
 
-    // Outer pulse ring for cities with travelers
-    if (travelersHere > 0 || isSel) {
+    if (travelersHere > 0 || isSel || isOrigin) {
       var ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.036, 0.048, 24),
-        new THREE.MeshBasicMaterial({ color: pinColor, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+        new THREE.RingGeometry(0.028, 0.038, 24),
+        new THREE.MeshBasicMaterial({ color: pinColor, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
       );
       ring.position.copy(pos);
       ring.lookAt(pos.clone().multiplyScalar(2));
       dynamicGroup.add(ring);
     }
   });
+
+  // Draw thin, exact glowing flight string + 3D plane from myOriginCity -> activeFlightTarget
+  if (myOriginCity && activeFlightTarget && myOriginCity.toLowerCase() !== activeFlightTarget.toLowerCase()) {
+    var pFrom = getCityCoords(myOriginCity);
+    var pTo   = getCityCoords(activeFlightTarget);
+    var vFrom = latLonToVec3(pFrom[0], pFrom[1], PIN_R);
+    var vTo   = latLonToVec3(pTo[0], pTo[1], PIN_R);
+    var fDist = vFrom.distanceTo(vTo);
+    var fCurve = makeGreatCircleCurve(vFrom, vTo, PIN_R, 0.08 + fDist * 0.11);
+
+    var fTube = new THREE.Mesh(
+      new THREE.TubeGeometry(fCurve, 48, 0.0042, 8, false),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.95 })
+    );
+    dynamicGroup.add(fTube);
+
+    var planeGroup = new THREE.Group();
+    var bodyMesh = new THREE.Mesh(
+      new THREE.ConeGeometry(0.014, 0.06, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    bodyMesh.rotation.x = Math.PI / 2;
+    var wingMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.068, 0.004, 0.018),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+    );
+    var tailMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.026, 0.016, 0.004),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+    );
+    tailMesh.position.set(0, 0.009, -0.022);
+    planeGroup.add(bodyMesh);
+    planeGroup.add(wingMesh);
+    planeGroup.add(tailMesh);
+    dynamicGroup.add(planeGroup);
+    personalFlight = { curve: fCurve, plane: planeGroup, t: 0 };
+  }
+}
+
+function updateMyCity(val) {
+  myOriginCity = (val || '').trim() || 'Mumbai';
+  localStorage.setItem('tbf_my_city', myOriginCity);
+  rebuildGlobeObjects();
+}
+
+function launchPersonalFlight(targetCity, travelerName) {
+  activeFlightTarget = (targetCity || '').split(',')[0].trim();
+  focusCityOnGlobe(activeFlightTarget);
+  showToast('Flight route: ' + myOriginCity + ' to ' + activeFlightTarget + (travelerName ? (' (' + travelerName + ')') : ''), 'plane');
 }
 
 function focusCityOnGlobe(city) {
@@ -1058,12 +1776,12 @@ function handleGlobeHover(e) {
   var hits = raycaster.intersectObjects(clickableMeshes, false);
   if (hits.length) {
     var d = hits[0].object.userData;
-    tip.style.display = 'block';
+    tip.style.display = 'inline-flex';
     tip.style.left = (e.clientX + 14) + 'px';
     tip.style.top = (e.clientY - 12) + 'px';
-    tip.textContent = d.type === 'city'
-      ? ('📍 ' + d.city + ' · ' + d.count + ' Traveler' + (d.count === 1 ? '' : 's'))
-      : ('✈ Route: ' + d.city1 + ' ↔ ' + d.city2);
+    tip.innerHTML = d.type === 'city'
+      ? (ce('pin') + '<span>' + escHtml(d.city) + ' · ' + d.count + ' Traveler' + (d.count === 1 ? '' : 's') + '</span>')
+      : (ce('plane') + '<span>Route: ' + escHtml(d.city1) + ' - ' + escHtml(d.city2) + '</span>');
   } else {
     tip.style.display = 'none';
   }
@@ -1071,22 +1789,21 @@ function handleGlobeHover(e) {
 
 function handleGlobeClick(e) {
   if (!raycaster || !clickableMeshes.length) return;
-  if (e.target.closest('.hud-top,.search-dock,.side-drawer,.modal,.globe-controls')) return;
+  if (e.target.closest('.hud-top,.hud-left-stack,.compact-dock,.guide-banner,.side-drawer,.modal,.globe-controls')) return;
   mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(mouse, camera);
   var hits = raycaster.intersectObjects(clickableMeshes, false);
   if (hits.length) {
     var d = hits[0].object.userData;
-    var city = d.type === 'city' ? d.city : d.city1;
-    selectCityPoint(city);
+    selectCityPoint(d.type === 'city' ? d.city : d.city1);
   }
 }
 
 function toggleSpin() {
   autoSpin = !autoSpin;
   var btn = document.getElementById('btn-spin');
-  btn.textContent = autoSpin ? '⟳ Auto-Spin: On' : '⏸ Auto-Spin: Off';
+  btn.textContent = autoSpin ? 'Auto-Spin: On' : 'Auto-Spin: Off';
   btn.classList.toggle('active', autoSpin);
 }
 
@@ -1097,8 +1814,36 @@ function resetGlobeView() {
   rebuildGlobeObjects();
 }
 
+function surpriseDestination() {
+  var keys = Object.keys(backendGraph || {});
+  if (!keys.length) keys = Object.keys(CITY_COORDS);
+  var pick = keys[Math.floor(Math.random() * keys.length)];
+  selectCityPoint(pick);
+}
+
+function setVibeFilter(vibe, el) {
+  activeVibe = vibe;
+  document.querySelectorAll('.vibe-pill').forEach(function(p){ p.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  document.getElementById('s-style').value = vibe;
+  rebuildGlobeObjects();
+  if (selectedCity) openDrawerForCity(selectedCity);
+}
+
 /* ═══════════════════════════════════════════════
-   DATA LOADING & CITY / COMPANION DRAWER
+   LIVE ACTIVITY TICKER
+═══════════════════════════════════════════════ */
+var _tickerIdx = 0;
+setInterval(function() {
+  if (!allUsers.length) return;
+  _tickerIdx = (_tickerIdx + 1) % allUsers.length;
+  var u = allUsers[_tickerIdx];
+  var el = document.getElementById('ticker-text');
+  if (el && u) el.textContent = u.name + ' is heading to ' + u.destination + (u.travelStyle ? ' (' + u.travelStyle + ')' : '');
+}, 3800);
+
+/* ═══════════════════════════════════════════════
+   DATA LOADING & COMPANION DRAWER
 ═══════════════════════════════════════════════ */
 function loadInitialData() {
   Promise.all([
@@ -1108,11 +1853,14 @@ function loadInitialData() {
   ]).then(function(res) {
     allUsers = res[0] || [];
     backendGraph = res[1] || {};
-    var stats = res[2] || {};
-    applyStats(stats);
+    applyStats(res[2] || {});
     renderQuickChips();
     populateLoginSelect();
     rebuildGlobeObjects();
+    if (allUsers.length) {
+      var u = allUsers[0];
+      document.getElementById('ticker-text').textContent = u.name + ' is heading to ' + u.destination;
+    }
   }).catch(function(){});
 }
 
@@ -1145,8 +1893,8 @@ function openDrawerForCity(city) {
   var drawer = document.getElementById('side-drawer');
   var title = document.getElementById('drawer-title');
   var body = document.getElementById('drawer-body');
-  title.textContent = '📍 ' + city + ' — Companions & Strings';
-  body.innerHTML = '<p style="color:var(--muted);font-size:13px;">Loading travelers &amp; BFS routes...</p>';
+  title.innerHTML = ce('pin') + '<span>' + escHtml(city) + ' — Companions</span>';
+  body.innerHTML = '<p style="color:var(--muted);font-size:13px;">Loading travelers &amp; routes...</p>';
   drawer.classList.add('open');
 
   var usersPromise = currentUserId
@@ -1169,26 +1917,25 @@ function openDrawerForCity(city) {
     } else if (Array.isArray(rawUsers)) {
       list = rawUsers;
     }
+    if (activeVibe) list = list.filter(function(u){ return u.travelStyle === activeVibe; });
 
     var html = '';
     if (graphInfo && !graphInfo.error) {
       html += '<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:12px;margin-bottom:14px;">';
-      html += '<div style="font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;">✈ Travelling Strings from ' + escHtml(graphInfo.city) + '</div>';
+      html += '<div style="font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' + ce('plane') + '<span>Direct Flight Strings from ' + escHtml(graphInfo.city) + '</span></div>';
       html += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' +
         (graphInfo.neighbors || []).map(function(n){ return '<span class="chip" onclick="selectCityPoint(\''+escHtml(n)+'\')">' + escHtml(n) + '</span>'; }).join('') + '</div>';
-      html += '<div style="font-size:11px;color:var(--muted);">BFS Reachable: ' + (graphInfo.allReachable || []).slice(0, 6).map(escHtml).join(', ') + '</div>';
+      html += '<div style="font-size:11px;color:var(--muted);">Connecting Destinations: ' + (graphInfo.allReachable || []).slice(0, 6).map(escHtml).join(', ') + '</div>';
       html += '</div>';
     }
 
     html += '<h4 style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:0 0 10px;">Travelers on this Point (' + list.length + ')</h4>';
     html += renderTravelerCardsHtml(list, hasScore);
 
-    // Add Route String form
     html += '<div style="background:#f8fafc;border:1px solid #e0f2fe;border-radius:14px;padding:12px;margin-top:14px;">';
-    html += '<div style="font-size:11px;font-weight:800;color:var(--ink);margin-bottom:8px;">+ Add Travelling String from ' + escHtml(city) + '</div>';
+    html += '<div style="font-size:11px;font-weight:800;color:var(--ink);margin-bottom:8px;">+ Add Flight String from ' + escHtml(city) + '</div>';
     html += '<div style="display:flex;gap:8px;"><input type="text" id="new-edge-target" placeholder="Target city (e.g. Sydney)" style="flex:1;padding:8px 10px;border:1px solid #bae6fd;border-radius:8px;font-size:12.5px;"><button class="btn btn-mint" onclick="addStringEdge(\'' + escHtml(city) + '\')">Add</button></div>';
     html += '</div>';
-
     body.innerHTML = html;
   });
 }
@@ -1200,7 +1947,7 @@ function searchCompanions() {
   var title = document.getElementById('drawer-title');
   var body = document.getElementById('drawer-body');
 
-  title.textContent = dest ? ('🔎 Companions in ' + dest) : '🔎 All Companions';
+  title.innerHTML = ce('search') + '<span>' + (dest ? ('Companions in ' + escHtml(dest)) : 'All Companions') + '</span>';
   body.innerHTML = '<p style="color:var(--muted);font-size:13px;">Searching...</p>';
   drawer.classList.add('open');
 
@@ -1227,9 +1974,9 @@ function searchCompanions() {
   if (style) params.push('style=' + encodeURIComponent(style));
   if (params.length) url += '?' + params.join('&');
 
-  fetch(url)
-    .then(function(r){ return r.json(); })
-    .then(function(list) { body.innerHTML = renderTravelerCardsHtml(list || [], false); });
+  fetch(url).then(function(r){ return r.json(); }).then(function(list) {
+    body.innerHTML = renderTravelerCardsHtml(list || [], false);
+  });
 }
 
 function renderTravelerCardsHtml(list, hasScore) {
@@ -1242,25 +1989,30 @@ function renderTravelerCardsHtml(list, hasScore) {
     var bkHtml = '';
     if (hasScore && u._breakdown) {
       bkHtml = '<div class="bk-row">' +
-        '<span class="bk-pill">📍 +' + (u._breakdown.destination||0) + '</span>' +
-        '<span class="bk-pill">🎒 +' + (u._breakdown.travelStyle||0) + '</span>' +
-        '<span class="bk-pill">📅 +' + (u._breakdown.dates||0) + '</span>' +
-        '<span class="bk-pill">🎂 +' + (u._breakdown.age||0) + '</span>' +
+        '<span class="bk-pill">' + ce('pin') + '+' + (u._breakdown.destination||0) + '</span>' +
+        '<span class="bk-pill">' + ce('style') + '+' + (u._breakdown.travelStyle||0) + '</span>' +
+        '<span class="bk-pill">' + ce('cal') + '+' + (u._breakdown.dates||0) + '</span>' +
+        '<span class="bk-pill">' + ce('spark') + '+' + (u._breakdown.age||0) + '</span>' +
       '</div>';
     }
     return '<div class="buddy-card">' +
-      '<button class="report-mini" title="Report" onclick="openSafetyWith(\'' + escHtml(u.name) + '\')">🚩</button>' +
+      '<button class="report-mini" title="Report" onclick="openSafetyWith(\'' + escHtml(u.name) + '\')">' + ce('flag') + '</button>' +
       '<div class="buddy-top">' +
         '<div class="buddy-avatar">' + escHtml(initials) + '</div>' +
         '<div>' +
           '<div class="buddy-name">' + escHtml(u.name) + '</div>' +
-          '<div class="buddy-meta">📍 ' + escHtml(u.destination) + (u.travelStyle ? ' · ' + escHtml(u.travelStyle) : '') + '</div>' +
+          '<div class="buddy-meta">' + ce('pin') + '<span>' + escHtml(u.destination) + (u.travelStyle ? ' · ' + escHtml(u.travelStyle) : '') + '</span></div>' +
         '</div>' +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);"><span>' + (hasScore ? 'Compatibility' : 'Profile Score') + '</span><strong>' + score + '%</strong></div>' +
       '<div class="score-bar-track"><div class="score-bar-fill" style="width:' + score + '%"></div></div>' +
       bkHtml +
-      '<button class="btn btn-primary btn-full" style="padding:8px;" onclick="connectWithTraveler(\'' + escHtml(u.name) + '\',\'' + escHtml(u.destination) + '\')">🤝 Connect</button>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button class="btn btn-outline" style="flex:1;padding:8px;font-size:12px;" onclick="launchPersonalFlight(\'' + escHtml(u.destination) + '\',\'' + escHtml(u.name) + '\')">' + ce('plane') + '<span>Preview Flight</span></button>' +
+        (currentUserId
+          ? '<button class="btn btn-primary" style="flex:1;padding:8px;font-size:12px;" onclick="connectWithTraveler(\'' + escHtml(u.name) + '\',\'' + escHtml(u.destination) + '\')">' + ce('connect') + '<span>Connect</span></button>'
+          : '<button class="btn btn-outline" style="flex:1;padding:8px;font-size:12px;" onclick="requireLoginToConnect()">' + ce('user') + '<span>Log in to Connect</span></button>') +
+      '</div>' +
     '</div>';
   }).join('');
 }
@@ -1273,28 +2025,34 @@ function addStringEdge(city1) {
   fetch(API + '/graph/edge', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ city1: city1, city2: c2 })
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(d) {
-    showToast('✅ ' + (d.message || 'Route added!'));
+  }).then(function(r){ return r.json(); }).then(function(d) {
+    showToast(d.message || 'Route added!', 'plane');
     loadInitialData();
     openDrawerForCity(city1);
   });
 }
 
 /* ═══════════════════════════════════════════════
-   CONNECT / QUEUE / STACK
+   CONNECT / REQUESTS / CHAT
 ═══════════════════════════════════════════════ */
+function requireLoginToConnect() {
+  showToast('Please log in or sign up to connect with travelers.', 'user');
+  openLoginModal();
+}
+
 function connectWithTraveler(toName, dest) {
-  var fromName = currentUserName || 'Guest Traveler';
+  if (!currentUserId || !currentUserName) {
+    requireLoginToConnect();
+    return;
+  }
+  launchPersonalFlight(dest, toName);
+  var fromName = currentUserName;
   fetch(API + '/requests', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: fromName, to: toName, destination: dest })
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(d) {
-    if (d.error) { showToast('⚠ ' + d.error); return; }
-    showToast('🤝 Connection request sent to ' + toName + '!');
+  }).then(function(r){ return r.json(); }).then(function(d) {
+    if (d.error) { showToast(d.error, 'flag'); return; }
+    showToast('Flight connected: ' + myOriginCity + ' to ' + dest + ' with ' + toName + '!', 'connect');
     loadInitialData();
   });
 }
@@ -1315,43 +2073,69 @@ function refreshConnectionsModal() {
     pBox.innerHTML = queue.length
       ? queue.map(function(q) {
           var f = q.from || q.from_user, t = q.to || q.to_user;
-          return '<div class="conn-item"><div><strong>' + escHtml(f) + ' → ' + escHtml(t) + '</strong><div style="font-size:12px;color:var(--muted);">📍 ' + escHtml(q.destination) + '</div></div>' +
-            '<div style="display:flex;gap:6px;"><button class="btn btn-mint" style="padding:6px 12px;font-size:12px;" onclick="approveById(' + Number(q.id) + ')">✓ Accept</button>' +
-            '<button class="btn btn-coral" style="padding:6px 12px;font-size:12px;" onclick="declineById(' + Number(q.id) + ')">✗ Decline</button></div></div>';
+          return '<div class="conn-item"><div><strong>' + escHtml(f) + ' - ' + escHtml(t) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;">' + ce('pin') + escHtml(q.destination) + '</div></div>' +
+            '<div style="display:flex;gap:6px;"><button class="btn btn-mint" style="padding:6px 12px;font-size:12px;" onclick="approveById(' + Number(q.id) + ')">Accept</button>' +
+            '<button class="btn btn-coral" style="padding:6px 12px;font-size:12px;" onclick="declineById(' + Number(q.id) + ')">Decline</button></div></div>';
         }).join('')
-      : '<p style="font-size:13px;color:var(--muted);">No pending requests in queue.</p>';
+      : '<p style="font-size:13px;color:var(--muted);">No pending requests right now.</p>';
 
     var hBox = document.getElementById('history-conn-list');
-    var items = [];
-    (hist.matches || []).forEach(function(m) {
-      items.push('<div class="conn-item"><div><strong>' + escHtml(m.from_user) + ' ↔ ' + escHtml(m.to_user) + '</strong><div style="font-size:12px;color:var(--muted);">📍 ' + escHtml(m.destination) + '</div></div><span class="badge badge-green">Connected</span></div>');
+    var items = (hist.matches || []).map(function(m) {
+      var partner = (currentUserName && m.from_user === currentUserName) ? m.to_user : m.from_user;
+      return '<div class="conn-item"><div><strong>' + escHtml(m.from_user) + ' - ' + escHtml(m.to_user) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;">' + ce('pin') + escHtml(m.destination) + '</div></div>' +
+        '<div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-green">Connected</span>' +
+        '<button class="btn btn-primary" style="padding:5px 11px;font-size:11.5px;" onclick="openChat(\'' + escHtml(partner) + '\')">' + ce('chat') + '<span>Chat</span></button></div></div>';
     });
-    (hist.undoLog || []).forEach(function(u) {
-      items.push('<div class="conn-item"><div><strong>' + escHtml(u.from_user) + ' → ' + escHtml(u.to_user) + '</strong><div style="font-size:12px;color:var(--muted);">📍 ' + escHtml(u.destination) + '</div></div><span class="badge badge-coral">Undone</span></div>');
-    });
-    hBox.innerHTML = items.length ? items.join('') : '<p style="font-size:13px;color:var(--muted);">No connection history yet.</p>';
+    hBox.innerHTML = items.length ? items.join('') : '<p style="font-size:13px;color:var(--muted);">No connected companions yet.</p>';
   });
+}
+
+var _chatPartner = '';
+function openChat(partner) {
+  _chatPartner = partner;
+  document.getElementById('chat-title').innerHTML = ce('chat') + '<span>Chat with ' + escHtml(partner) + '</span>';
+  document.getElementById('chat-modal').classList.add('open');
+  loadChatMessages();
+}
+function loadChatMessages() {
+  if (!_chatPartner) return;
+  var me = currentUserName || 'Guest Traveler';
+  fetch(API + '/messages?user1=' + encodeURIComponent(me) + '&user2=' + encodeURIComponent(_chatPartner))
+    .then(function(r){ return r.json(); })
+    .then(function(msgs) {
+      var box = document.getElementById('chat-messages');
+      if (!msgs || !msgs.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12.5px;margin:auto;">Start planning your trip with ' + escHtml(_chatPartner) + '!</div>';
+        return;
+      }
+      box.innerHTML = msgs.map(function(m) {
+        var mine = m.sender === me;
+        return '<div style="align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:78%;background:' + (mine ? '#0284c7' : '#ffffff') + ';color:' + (mine ? '#ffffff' : 'var(--ink)') + ';padding:8px 12px;border-radius:12px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">' + escHtml(m.body) + '</div>';
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    });
+}
+function sendChatMessage() {
+  var inp = document.getElementById('chat-input');
+  var body = inp.value.trim();
+  if (!body || !_chatPartner) return;
+  var me = currentUserName || 'Guest Traveler';
+  inp.value = '';
+  fetch(API + '/messages', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sender: me, recipient: _chatPartner, body: body })
+  }).then(function(){ loadChatMessages(); });
 }
 
 function approveById(id) {
   fetch(API + '/requests/' + id + '/approve', { method: 'POST' })
     .then(function(r){ return r.json(); })
-    .then(function(d){ showMsg('msg-conn', '✅ ' + d.message, 'ok'); refreshConnectionsModal(); loadInitialData(); });
+    .then(function(d){ showMsg('msg-conn', d.message, 'ok'); refreshConnectionsModal(); loadInitialData(); });
 }
 function declineById(id) {
   fetch(API + '/requests/' + id + '/decline', { method: 'POST' })
     .then(function(r){ return r.json(); })
-    .then(function(d){ showMsg('msg-conn', '✗ ' + d.message, 'err'); refreshConnectionsModal(); loadInitialData(); });
-}
-function processNextQueue() {
-  fetch(API + '/requests/process', { method: 'POST' })
-    .then(function(r){ return r.json(); })
-    .then(function(d){ showMsg('msg-conn', d.error ? ('✗ ' + d.error) : ('✅ ' + d.message), d.error ? 'err' : 'ok'); refreshConnectionsModal(); loadInitialData(); });
-}
-function undoLastQueue() {
-  fetch(API + '/requests/undo', { method: 'POST' })
-    .then(function(r){ return r.json(); })
-    .then(function(d){ showMsg('msg-conn', d.error ? ('✗ ' + d.error) : ('↩ ' + d.message), d.error ? 'err' : 'ok'); refreshConnectionsModal(); loadInitialData(); });
+    .then(function(d){ showMsg('msg-conn', d.message, 'err'); refreshConnectionsModal(); loadInitialData(); });
 }
 
 /* ═══════════════════════════════════════════════
@@ -1368,7 +2152,7 @@ function updateAuthUI() {
   if (currentUserId && currentUserName) {
     authBtns.style.display = 'none';
     userPill.style.display = 'flex';
-    document.getElementById('user-pill-btn').textContent = '👤 ' + currentUserName;
+    document.getElementById('user-pill-btn').innerHTML = ce('user') + '<span>' + escHtml(currentUserName) + '</span>';
     if (logoutBtn) logoutBtn.style.display = 'block';
   } else {
     authBtns.style.display = 'flex';
@@ -1383,8 +2167,7 @@ function populateLoginSelect() {
   sel.innerHTML = '<option value="">-- Select a traveler --</option>';
   allUsers.forEach(function(u) {
     var o = document.createElement('option');
-    o.value = u.id;
-    o.textContent = u.name + ' (' + u.destination + ')';
+    o.value = u.id; o.textContent = u.name + ' (' + u.destination + ')';
     if (currentUserId === u.id) o.selected = true;
     sel.appendChild(o);
   });
@@ -1396,30 +2179,28 @@ function submitLogin() {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: email })
   }).then(function(r){ return r.json(); }).then(function(d) {
-    if (d.error) { showMsg('msg-login', '✗ ' + d.error, 'err'); return; }
+    if (d.error) { showMsg('msg-login', d.error, 'err'); return; }
     setLoggedInUser(d.user);
     closeModalById('login-modal');
-    showToast('👋 Welcome back, ' + d.user.name + '!');
+    showToast('Welcome back, ' + d.user.name + '!', 'spark');
   });
 }
 
 function quickSwitchUser(uid) {
   if (!uid) return;
   var u = allUsers.find(function(x){ return x.id === Number(uid); });
-  if (u) {
-    setLoggedInUser(u);
-    closeModalById('login-modal');
-    showToast('👤 Signed in as ' + u.name);
-  }
+  if (u) { setLoggedInUser(u); closeModalById('login-modal'); showToast('Signed in as ' + u.name, 'user'); }
 }
 
 function setLoggedInUser(u) {
-  currentUserId = u.id;
-  currentUserName = u.name;
+  currentUserId = u.id; currentUserName = u.name;
   localStorage.setItem('tbf_user_id', String(u.id));
   localStorage.setItem('tbf_user_name', u.name);
   updateAuthUI();
   if (u.destination) focusCityOnGlobe(u.destination.split(',')[0].trim());
+  if (selectedCity && document.getElementById('side-drawer').classList.contains('open')) {
+    openDrawerForCity(selectedCity);
+  }
 }
 
 function logoutUser() {
@@ -1427,7 +2208,10 @@ function logoutUser() {
   localStorage.removeItem('tbf_user_id'); localStorage.removeItem('tbf_user_name'); localStorage.removeItem('tbf_user_email');
   updateAuthUI();
   closeModalById('login-modal');
-  showToast('Logged out');
+  showToast('Logged out', 'check');
+  if (selectedCity && document.getElementById('side-drawer').classList.contains('open')) {
+    openDrawerForCity(selectedCity);
+  }
 }
 
 /* ═══════════════════════════════════════════════
@@ -1435,19 +2219,19 @@ function logoutUser() {
 ═══════════════════════════════════════════════ */
 function sendOtp(channel) {
   var target = document.getElementById(channel === 'email' ? 'r-email' : 'r-phone').value.trim();
-  if (!target) { showMsg('msg-' + channel + '-otp', '⚠ Enter ' + channel + ' first.', 'err'); return; }
+  if (!target) { showMsg('msg-' + channel + '-otp', 'Enter ' + channel + ' first.', 'err'); return; }
   fetch(API + '/otp/send', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ target: target, channel: channel })
   }).then(function(r){ return r.json(); }).then(function(d) {
-    if (d.error) { showMsg('msg-' + channel + '-otp', '✗ ' + d.error, 'err'); return; }
+    if (d.error) { showMsg('msg-' + channel + '-otp', d.error, 'err'); return; }
     var area = document.getElementById(channel + '-otp-area');
     var boxes = document.getElementById(channel + '-otp-boxes');
     area.style.display = 'block';
     boxes.innerHTML = [1,2,3,4,5,6].map(function(i) {
       return '<input class="otp-box" maxlength="1" id="' + channel + '-otp-' + i + '" oninput="onOtpBox(\'' + channel + '\',' + i + ')">';
     }).join('');
-    showMsg('msg-' + channel + '-otp', '✓ Demo OTP: ' + d.otp, 'ok');
+    showMsg('msg-' + channel + '-otp', 'Verification code: ' + d.otp, 'ok');
   });
 }
 
@@ -1465,9 +2249,9 @@ function onOtpBox(channel, idx) {
       if (d.verified) {
         if (channel === 'email') _emailVerified = true; else _mobileVerified = true;
         document.getElementById(channel + '-otp-area').style.display = 'none';
-        showMsg('msg-' + channel + '-otp', '✅ ' + channel + ' verified!', 'ok');
+        showMsg('msg-' + channel + '-otp', channel + ' verified!', 'ok');
       } else {
-        showMsg('msg-' + channel + '-otp', '✗ ' + (d.error || 'Wrong OTP'), 'err');
+        showMsg('msg-' + channel + '-otp', d.error || 'Wrong code', 'err');
       }
     });
   }
@@ -1511,10 +2295,10 @@ function registerUser() {
   var name = document.getElementById('r-name').value.trim();
   var email = document.getElementById('r-email').value.trim();
   var dest = document.getElementById('r-dest').value.trim();
-  if (!name || !email || !dest) { showMsg('msg-reg', '⚠ Name, email and destination are required.', 'err'); return; }
-  if (!_emailVerified || !_mobileVerified) { showMsg('msg-reg', '⚠ Please verify both Email and Mobile OTP.', 'err'); return; }
-  if (!_photoDataURL) { showMsg('msg-reg', '⚠ Please capture or upload a photo.', 'err'); return; }
-  if (!document.getElementById('chk-safety').checked) { showMsg('msg-reg', '⚠ Please accept the safety agreement.', 'err'); return; }
+  if (!name || !email || !dest) { showMsg('msg-reg', 'Name, email and destination are required.', 'err'); return; }
+  if (!_emailVerified || !_mobileVerified) { showMsg('msg-reg', 'Please verify both Email and Mobile codes.', 'err'); return; }
+  if (!_photoDataURL) { showMsg('msg-reg', 'Please capture or upload a photo.', 'err'); return; }
+  if (!document.getElementById('chk-safety').checked) { showMsg('msg-reg', 'Please accept the safety agreement.', 'err'); return; }
 
   fetch(API + '/users', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1527,10 +2311,10 @@ function registerUser() {
       photo: _photoDataURL
     })
   }).then(function(r){ return r.json(); }).then(function(d) {
-    if (d.error) { showMsg('msg-reg', '✗ ' + d.error, 'err'); return; }
+    if (d.error) { showMsg('msg-reg', d.error, 'err'); return; }
     setLoggedInUser(d.user);
     closeModalById('signup-modal');
-    showToast('🎉 Welcome aboard, ' + d.user.name + '!');
+    showToast('Welcome aboard, ' + d.user.name + '!', 'spark');
     loadInitialData();
   });
 }
@@ -1542,11 +2326,11 @@ function openSafetyModal() { document.getElementById('safety-modal').classList.a
 function openSafetyWith(name) { document.getElementById('rpt-name').value = name; openSafetyModal(); }
 function submitReport() {
   var name = document.getElementById('rpt-name').value.trim(), reason = document.getElementById('rpt-reason').value;
-  if (!name || !reason) { showMsg('msg-report', '⚠ Fill name and reason.', 'err'); return; }
+  if (!name || !reason) { showMsg('msg-report', 'Fill name and reason.', 'err'); return; }
   fetch(API + '/reports', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ reported: name, reason: reason, reporter: currentUserName || 'Anonymous' })
-  }).then(function(r){ return r.json(); }).then(function(d){ showMsg('msg-report', '✅ ' + d.message, 'ok'); });
+  }).then(function(r){ return r.json(); }).then(function(d){ showMsg('msg-report', d.message, 'ok'); });
 }
 
 function connectLiveStream() {
@@ -1559,11 +2343,16 @@ function connectLiveStream() {
       var msg = JSON.parse(evt.data);
       if (msg && msg.data && msg.data.stats) applyStats(msg.data.stats);
       if (msg && (msg.type === 'new_user' || msg.type === 'new_route')) loadInitialData();
+      if (msg && msg.type === 'new_message' && document.getElementById('chat-modal').classList.contains('open')) loadChatMessages();
     } catch (e) {}
   };
 }
 
 window.onload = function() {
+  hydrateStaticIcons();
+  initSkyBackground();
+  var mc = document.getElementById('my-city');
+  if (mc) mc.value = myOriginCity;
   updateAuthUI();
   init3DEarth();
   loadInitialData();

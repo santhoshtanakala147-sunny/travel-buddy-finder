@@ -284,6 +284,14 @@ def init_db():
             city2       TEXT NOT NULL,
             UNIQUE(city1, city2)
         );
+
+        CREATE TABLE IF NOT EXISTS messages (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender      TEXT NOT NULL,
+            recipient   TEXT NOT NULL,
+            body        TEXT NOT NULL,
+            created_at  TEXT
+        );
     ''')
     conn.commit()
     conn.close()
@@ -645,6 +653,8 @@ def send_request():
 
     if not from_user or not to_user or not destination:
         return jsonify({'error': 'from, to and destination are required.'}), 400
+    if from_user.lower() == 'guest traveler':
+        return jsonify({'error': 'Please log in to send a connection request.'}), 401
 
     req = {
         'id':          int(datetime.now().timestamp() * 1000),
@@ -806,6 +816,44 @@ def get_history():
     return jsonify({'matches': matches, 'undoLog': undone})
 
 
+@App.route('/api/messages', methods=['GET'])
+def get_messages():
+    u1 = request.args.get('user1', '').strip()
+    u2 = request.args.get('user2', '').strip()
+    if not u1 or not u2:
+        return jsonify([])
+    conn = get_db()
+    rows = conn.execute('''
+        SELECT * FROM messages
+        WHERE (sender=? AND recipient=?) OR (sender=? AND recipient=?)
+        ORDER BY id ASC LIMIT 100
+    ''', (u1, u2, u2, u1)).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+
+@App.route('/api/messages', methods=['POST'])
+def send_message():
+    data = request.get_json() or {}
+    sender = data.get('sender', '').strip()
+    recipient = data.get('recipient', '').strip()
+    body = data.get('body', '').strip()
+    if not sender or not recipient or not body:
+        return jsonify({'error': 'sender, recipient, and body are required.'}), 400
+    created_at = datetime.now().isoformat()
+    conn = get_db()
+    cur = conn.execute(
+        'INSERT INTO messages (sender, recipient, body, created_at) VALUES (?,?,?,?)',
+        (sender, recipient, body, created_at)
+    )
+    msg_id = cur.lastrowid
+    conn.commit()
+    conn.close()
+    msg = {'id': msg_id, 'sender': sender, 'recipient': recipient, 'body': body, 'created_at': created_at}
+    broadcast('new_message', msg)
+    return jsonify(msg), 201
+
+
 @App.route('/api/stats', methods=['GET'])
 def get_stats():
     return jsonify({
@@ -912,25 +960,23 @@ def verify_otp():
         return jsonify({'error': 'Incorrect OTP. Try again.', 'verified': False}), 400
 
 
-if __name__ == '__main__':
+_bootstrapped = False
+
+
+def bootstrap_app():
+    global _bootstrapped
+    if _bootstrapped:
+        return
     init_db()
     seed_if_empty()
     load_db_into_memory()
+    _bootstrapped = True
 
-    print("""
-╔══════════════════════════════════════════════════╗
-║       ✈  Travel Buddy Finder  — Backend         ║
-║       Running at http://localhost:5000           ║
-╠══════════════════════════════════════════════════╣
-║  Data Structures:                               ║
-║    1. Array       → User profile storage        ║
-║    2. Linked List → Destination matching        ║
-║    3. Graph + BFS → City connectivity           ║
-║    4. Queue (FIFO)→ Buddy request handling      ║
-║    5. Stack (LIFO)→ Undo last request           ║
-╠══════════════════════════════════════════════════╣
-║  Database : travel_buddy.db  (SQLite)           ║
-╚══════════════════════════════════════════════════╝
-    """)
 
-    App.run(debug=False, port=5000, threaded=True)
+bootstrap_app()
+
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 5000))
+    print(f"Travel Buddy Finder running on http://localhost:{port}")
+    App.run(debug=False, host='0.0.0.0', port=port, threaded=True)
