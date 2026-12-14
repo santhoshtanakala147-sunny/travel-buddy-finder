@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, Response, stream_with_context
+from flask import Flask, request, jsonify, Response, stream_with_context, send_from_directory
 from flask_cors import CORS
 from datetime import datetime
 import sqlite3
@@ -7,6 +7,7 @@ import random
 import json
 import queue
 import threading
+import time
 
 App = Flask(__name__)
 CORS(App)
@@ -301,9 +302,11 @@ def load_db_into_memory():
         if user['id'] >= users_counter:
             users_counter = user['id'] + 1
 
-    # Reload pending queue requests
+    # Reload pending queue requests (normalize column names to 'from'/'to')
     for row in c.execute("SELECT * FROM requests WHERE status='pending' ORDER BY id"):
         req = dict(row)
+        req['from'] = req.get('from_user', '')
+        req['to'] = req.get('to_user', '')
         request_queue.enqueue(req)
         undo_stack.push(req)
 
@@ -353,6 +356,21 @@ def user_to_dict(row):
     if isinstance(row, sqlite3.Row):
         return dict(row)
     return row
+
+
+PRIVATE_USER_FIELDS = {'photo', 'email', 'phone', 'ecName', 'ecPhone'}
+
+
+def sanitize_user_public(user):
+    """Strip sensitive PII before returning traveler profiles to other users."""
+    safe = {k: v for k, v in user.items() if k not in PRIVATE_USER_FIELDS}
+    safe['hasPhoto'] = bool(user.get('photo'))
+    return safe
+
+
+@App.route('/', methods=['GET'])
+def index():
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), 'travel_buddy_finder.html')
 
 
 
@@ -519,7 +537,7 @@ def get_matches(uid):
         if result is None:
             continue
         matches.append({
-            'user': {k: v for k, v in other.items() if k != 'photo'},
+            'user': sanitize_user_public(other),
             'score': result['score'],
             'breakdown': result['breakdown']
         })
@@ -544,7 +562,7 @@ def get_users():
         results = [u for u in results if u.get('travelStyle') == style]
 
    
-    safe = [{k: v for k, v in u.items() if k != 'photo'} for u in results]
+    safe = [sanitize_user_public(u) for u in results]
     return jsonify(safe)
 
 
@@ -554,7 +572,19 @@ def get_user(uid):
     user = next((u for u in array_users if u.get('id') == uid), None)
     if not user:
         return jsonify({'error': 'User not found.'}), 404
-    return jsonify({k: v for k, v in user.items() if k != 'photo'})
+    return jsonify(sanitize_user_public(user))
+
+
+@App.route('/api/login', methods=['POST'])
+def login_user():
+    data = request.get_json() or {}
+    email = data.get('email', '').strip().lower()
+    if not email:
+        return jsonify({'error': 'Email is required.'}), 400
+    user = next((u for u in array_users if (u.get('email') or '').strip().lower() == email), None)
+    if not user:
+        return jsonify({'error': 'No traveler profile found for that email.'}), 404
+    return jsonify({'message': f"Welcome back, {user.get('name')}!", 'user': sanitize_user_public(user)})
 
 
 @App.route('/api/graph/<city>', methods=['GET'])
@@ -666,6 +696,7 @@ def process_request():
 
     # ─ Queue: dequeue ─
     processed = request_queue.dequeue()
+    undo_stack.data = [r for r in undo_stack.data if r.get('id') != processed.get('id')]
     match_count += 1
 
     
@@ -715,6 +746,64 @@ def undo_request():
         'undone':  undone,
         'stackSize': undo_stack.size()
     })
+
+
+@App.route('/api/requests/<int:req_id>/approve', methods=['POST'])
+def approve_request_by_id(req_id):
+    global match_count
+    target = next((r for r in request_queue.data if r.get('id') == req_id), None)
+    if not target:
+        return jsonify({'error': 'Pending request not found.'}), 404
+
+    request_queue.data = [r for r in request_queue.data if r.get('id') != req_id]
+    undo_stack.data = [r for r in undo_stack.data if r.get('id') != req_id]
+    match_count += 1
+
+    conn = get_db()
+    conn.execute("UPDATE requests SET status='processed' WHERE id=?", (req_id,))
+    conn.execute('''
+        INSERT INTO matches (from_user, to_user, destination, matched_at)
+        VALUES (?,?,?,?)
+    ''', (target.get('from'), target.get('to'), target.get('destination'), datetime.now().isoformat()))
+    conn.commit()
+    conn.close()
+
+    broadcast('match_made', {'processed': target, 'totalMatches': match_count, 'stats': current_stats()})
+    return jsonify({
+        'message': f"Matched: {target.get('from')} ↔ {target.get('to')} for {target.get('destination')}",
+        'processed': target,
+        'totalMatches': match_count
+    })
+
+
+@App.route('/api/requests/<int:req_id>/decline', methods=['POST'])
+def decline_request_by_id(req_id):
+    target = next((r for r in request_queue.data if r.get('id') == req_id), None)
+    if not target:
+        return jsonify({'error': 'Pending request not found.'}), 404
+
+    request_queue.data = [r for r in request_queue.data if r.get('id') != req_id]
+    undo_stack.data = [r for r in undo_stack.data if r.get('id') != req_id]
+
+    conn = get_db()
+    conn.execute("UPDATE requests SET status='declined' WHERE id=?", (req_id,))
+    conn.commit()
+    conn.close()
+
+    broadcast('request_declined', {'declined': target, 'stats': current_stats()})
+    return jsonify({
+        'message': f"Declined request from {target.get('from')} for {target.get('destination')}",
+        'declined': target
+    })
+
+
+@App.route('/api/history', methods=['GET'])
+def get_history():
+    conn = get_db()
+    matches = [dict(r) for r in conn.execute("SELECT * FROM matches ORDER BY id DESC LIMIT 20")]
+    undone = [dict(r) for r in conn.execute("SELECT * FROM undo_log ORDER BY id DESC LIMIT 20")]
+    conn.close()
+    return jsonify({'matches': matches, 'undoLog': undone})
 
 
 @App.route('/api/stats', methods=['GET'])
@@ -780,7 +869,7 @@ def submit_report():
 
 
 
-_otp_store = {}   # { email_or_phone : otp_string }
+_otp_store = {}   # { email_or_phone : {'otp': str, 'expires_at': float} }
 
 @App.route('/api/otp/send', methods=['POST'])
 def send_otp():
@@ -792,7 +881,7 @@ def send_otp():
         return jsonify({'error': 'Email or phone is required.'}), 400
 
     otp = str(random.randint(100000, 999999))
-    _otp_store[target] = otp
+    _otp_store[target] = {'otp': otp, 'expires_at': time.time() + 120}
 
     # In a real app you would send via SMTP / SMS gateway here.
     # For demo we return the OTP directly so the frontend can show it.
@@ -808,11 +897,15 @@ def verify_otp():
     target  = data.get('target', '').strip()
     entered = data.get('otp', '').strip()
 
-    expected = _otp_store.get(target)
-    if not expected:
+    entry = _otp_store.get(target)
+    if not entry:
         return jsonify({'error': 'No OTP found. Please request a new one.'}), 400
 
-    if entered == expected:
+    if time.time() > entry['expires_at']:
+        del _otp_store[target]
+        return jsonify({'error': 'OTP expired. Please request a new one.', 'verified': False}), 400
+
+    if entered == entry['otp']:
         del _otp_store[target]    # Consume OTP — one-time use
         return jsonify({'message': 'OTP verified successfully.', 'verified': True})
     else:
@@ -840,4 +933,4 @@ if __name__ == '__main__':
 ╚══════════════════════════════════════════════════╝
     """)
 
-    App.run(debug=True, port=5000, threaded=True)
+    App.run(debug=False, port=5000, threaded=True)

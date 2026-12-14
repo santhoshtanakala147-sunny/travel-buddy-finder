@@ -28,13 +28,12 @@ pip install -r requirements.txt
 python backend.py
 ```
 
-The backend serves the API at `http://localhost:5000/api`. Then open `index.html`
-directly in a browser (or serve it with any static file server).
+The backend serves both the app (`http://localhost:5000`) and the API (`http://localhost:5000/api`).
 
 ## Project structure
 ```
 .
-├── index.html        # frontend (single-page app)
-├── backend.py         # Flask API + SQLite persistence
+├── travel_buddy_finder.html  # frontend (single-page 3D globe app)
+├── backend.py                # Flask API + SQLite persistence
 └── requirements.txt
 ```
