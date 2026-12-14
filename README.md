@@ -1,26 +1,30 @@
 # Travel Buddy Finder
 
-A two-page interactive **3D Earth Travel Companion Network** built with **Three.js + Vanilla HTML/CSS/JS** on the frontend and **Flask + SQLite** on the backend.
+**Live Website:** [https://travel-buddy-finder-i8l7.onrender.com/](https://travel-buddy-finder-i8l7.onrender.com/)
 
-## Features
-- **2D Animated Welcome Landing & Quick Trip Q&A**:
-  - Opens to an illustrated 2D animated travel scene asking *"Are you searching for a companion to travel?"*
-  - Interactive 3-step Trip Q&A (origin city, destination city, and preferred travel vibe) that launches your personalized 3D flight path on the globe.
-- **Interactive 3D Satellite Earth**:
-  - Real-time Three.js 3D Earth with NASA Blue Marble imagery, topology bump map, drifting cloud layer, and atmospheric halo over a light-mode spatial gradient mesh background.
-  - Clickable city pins and spherical great-circle flight arcs connecting destinations, plus an animated 3D airplane flying from your starting city to any selected traveler's destination.
-- **Authentication, Compatibility & In-App Chat**:
-  - **Log In / Sign Up** with Email & Mobile OTP verification, live camera / photo upload, and `localStorage` session persistence.
-  - **Compatibility Scoring** (`GET /api/match/<user_id>`) combining destination proximity, travel style, date overlap, and age.
-  - **Login-Gated Connections & Trip Chat**: Connect with travelers, accept or decline pending requests, and chat directly inside the app (`GET/POST /api/messages`) with real-time Server-Sent Events (`/api/stream`).
-- **Safety Centre**: Pre-meetup safety tips and user reporting (`POST /api/reports`), with private contact/emergency fields stripped from public endpoints.
+**Travel Buddy Finder** helps solo travelers discover compatible, verified companions heading to the same destination—making every journey safer, more affordable, and more memorable.
 
-## Project Structure
-```
-.
-├── travel_buddy_finder.html  # Frontend (2-page 2D landing + 3D Earth app)
-├── backend.py                # Flask API, SSE stream, SQLite persistence
-├── requirements.txt          # Flask, Flask-Cors, gunicorn
-├── Procfile                  # Render / Gunicorn start command
-└── README.md
-```
+---
+
+## Preview
+
+### Welcome & Quick Trip Q&A
+![Travel Buddy Finder Landing Page](assets/landing-preview.jpg)
+
+### Interactive 3D Earth & Companion Discovery
+![Travel Buddy Finder 3D Globe](assets/globe-preview.jpg)
+
+---
+
+## How It Helps People
+- **Never Travel Alone**: Connect with like-minded travelers going to your destination around the same dates.
+- **Better Compatibility**: Match with companions who share your travel vibe (*Adventure*, *Cultural*, *Budget*, *Luxury*, or *Solo Explorer*).
+- **Split Costs & Plan Together**: Coordinate stays, local transport, and activities directly through in-app trip chat.
+- **Travel with Peace of Mind**: Email and mobile verification, photo profiles, private emergency contacts, and a built-in Safety Centre keep personal details protected until you choose to connect.
+
+---
+
+## How the Website Works
+1. **Answer 3 Quick Questions**: Tell us where you're starting from, where you're heading, and the travel vibe you prefer.
+2. **Explore the 3D Earth**: Spin the interactive globe, click any glowing city point or flight route, and preview your 3D flight path from your starting city to any destination.
+3. **Log In & Connect**: Sign up or log in to unlock compatibility scores, send connection requests to travelers you like, and start chatting to plan your trip together.
