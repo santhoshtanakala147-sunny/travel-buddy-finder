@@ -1582,7 +1582,26 @@ function latLonToVec3(lat, lon, r) {
 
 function init3DEarth() {
   var stage = document.getElementById('globe-stage');
-  if (!window.THREE) return;
+  if (!window.THREE) {
+    // Fallback 3D canvas globe if Three.js CDN is blocked or offline
+    var fc = document.createElement('canvas');
+    fc.width = window.innerWidth; fc.height = window.innerHeight;
+    stage.appendChild(fc);
+    var fctx = fc.getContext('2d');
+    function drawFallbackGlobe() {
+      requestAnimationFrame(drawFallbackGlobe);
+      if (!isDragging && autoSpin) rotY += 0.004;
+      fctx.clearRect(0, 0, fc.width, fc.height);
+      var cx = fc.width / 2, cy = fc.height / 2;
+      var rad = Math.min(fc.width, fc.height) * (1.05 / targetCameraZ);
+      var grad = fctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, rad * 0.1, cx, cy, rad);
+      grad.addColorStop(0, '#38bdf8'); grad.addColorStop(0.6, '#0284c7'); grad.addColorStop(1, '#075985');
+      fctx.fillStyle = grad;
+      fctx.beginPath(); fctx.arc(cx, cy, rad, 0, Math.PI * 2); fctx.fill();
+    }
+    drawFallbackGlobe();
+    return;
+  }
 
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
@@ -1972,7 +1991,11 @@ function loadInitialData() {
       var u = allUsers[0];
       document.getElementById('ticker-text').textContent = u.name + ' is heading to ' + u.destination;
     }
-  }).catch(function(){});
+  }).catch(function() {
+    var t = document.getElementById('ticker-text');
+    if (t) t.textContent = 'Connecting to server...';
+    setTimeout(loadInitialData, 4000);
+  });
 }
 
 function applyStats(s) {
