@@ -624,6 +624,327 @@ def get_graph():
     return jsonify(location_graph.get_all())
 
 
+CITY_GUIDES = {
+    'Tokyo': {
+        'country': 'Japan', 'currency': 'JPY (¥)', 'language': 'Japanese',
+        'bestTime': 'Mar–May (Cherry Blossoms) & Oct–Nov', 'dailyBudget': '$75–$160 / day',
+        'emergency': '110 (Police) · 119 (Ambulance)',
+        'transport': 'Get a Suica/Pasmo IC card for seamless JR & Tokyo Metro rides.',
+        'safetyTip': 'Extremely safe even late at night; carry some cash for small ramen shops.',
+        'places': [
+            {'name': 'Senso-ji Temple', 'area': 'Asakusa', 'note': 'Tokyo\'s oldest Buddhist temple with lively Nakamise shopping street.'},
+            {'name': 'Shibuya Crossing & Sky', 'area': 'Shibuya', 'note': 'Iconic scramble crossing and 360° open-air rooftop observation deck.'},
+            {'name': 'Meiji Jingu Shrine', 'area': 'Harajuku', 'note': 'Peaceful forested Shinto shrine steps away from Takeshita Street.'},
+            {'name': 'teamLab Planets', 'area': 'Toyosu', 'note': 'Immersive barefoot digital art museum.'}
+        ],
+        'hotels': [
+            {'name': 'Nui. Hostel & Bar Lounge', 'tier': 'Budget', 'area': 'Kuramae', 'price': '$35–$55 / night'},
+            {'name': 'Hotel Gracery Shinjuku', 'tier': 'Mid-Range', 'area': 'Shinjuku', 'price': '$130–$190 / night'},
+            {'name': 'Park Hyatt Tokyo / Aman', 'tier': 'Luxury', 'area': 'Shinjuku / Otemachi', 'price': '$450+ / night'}
+        ]
+    },
+    'Paris': {
+        'country': 'France', 'currency': 'EUR (€)', 'language': 'French',
+        'bestTime': 'Apr–Jun & Sep–Oct', 'dailyBudget': '$95–$200 / day',
+        'emergency': '112 (EU Emergency)',
+        'transport': 'Use the Metro with a Navigo Easy pass; most central districts are walkable.',
+        'safetyTip': 'Watch for pickpockets near the Eiffel Tower, Louvre, and busy Metro lines.',
+        'places': [
+            {'name': 'Eiffel Tower & Trocadero', 'area': '7th Arr.', 'note': 'Best sunset & sparkling light views from Trocadero Gardens.'},
+            {'name': 'Louvre Museum', 'area': '1st Arr.', 'note': 'Book timed-entry tickets ahead to see the Mona Lisa and Winged Victory.'},
+            {'name': 'Montmartre & Sacre-Coeur', 'area': '18th Arr.', 'note': 'Hilltop artists\' quarter with panoramic views over Paris.'},
+            {'name': 'Seine River Cruise', 'area': 'Central', 'note': 'Evening boat ride passing Notre-Dame and Musee d\'Orsay.'}
+        ],
+        'hotels': [
+            {'name': 'Generator Paris', 'tier': 'Budget', 'area': 'Canal Saint-Martin', 'price': '$45–$75 / night'},
+            {'name': 'Hotel Le Lapin Blanc', 'tier': 'Mid-Range', 'area': 'Latin Quarter', 'price': '$160–$230 / night'},
+            {'name': 'Le Meurice', 'tier': 'Luxury', 'area': 'Tuileries', 'price': '$650+ / night'}
+        ]
+    },
+    'Bali': {
+        'country': 'Indonesia', 'currency': 'IDR (Rp)', 'language': 'Indonesian / Balinese',
+        'bestTime': 'Apr–Oct (Dry Season)', 'dailyBudget': '$35–$95 / day',
+        'emergency': '112 (Emergency) · 110 (Police)',
+        'transport': 'Use Grab/Gojek for short rides or hire a private driver for day trips.',
+        'safetyTip': 'Wear a helmet on scooters, drink bottled water, and respect temple dress codes.',
+        'places': [
+            {'name': 'Tegallalang Rice Terraces', 'area': 'Ubud', 'note': 'Lush emerald stepped rice paddies best visited early morning.'},
+            {'name': 'Uluwatu Temple & Kecak Dance', 'area': 'Uluwatu', 'note': 'Clifftop sea temple with dramatic sunset ocean views.'},
+            {'name': 'Nusa Penida (Kelingking)', 'area': 'Offshore', 'note': 'Fast boat day trip for turquoise coves and manta ray snorkeling.'},
+            {'name': 'Sacred Monkey Forest', 'area': 'Ubud', 'note': 'Ancient jungle sanctuary home to hundreds of long-tailed macaques.'}
+        ],
+        'hotels': [
+            {'name': 'Puri Garden Hotel & Hostel', 'tier': 'Budget', 'area': 'Ubud', 'price': '$20–$40 / night'},
+            {'name': 'Alaya Resort Ubud', 'tier': 'Mid-Range', 'area': 'Ubud', 'price': '$95–$150 / night'},
+            {'name': 'AYANA Resort Bali', 'tier': 'Luxury', 'area': 'Jimbaran', 'price': '$320+ / night'}
+        ]
+    },
+    'London': {
+        'country': 'United Kingdom', 'currency': 'GBP (£)', 'language': 'English',
+        'bestTime': 'May–Sep', 'dailyBudget': '$100–$220 / day',
+        'emergency': '999 / 112',
+        'transport': 'Tap contactless card or Apple/Google Pay on the Tube & red buses.',
+        'safetyTip': 'Most major museums (British Museum, Tate, Natural History) are free.',
+        'places': [
+            {'name': 'Tower of London & Tower Bridge', 'area': 'Tower Hill', 'note': 'Historic fortress housing the Crown Jewels.'},
+            {'name': 'British Museum', 'area': 'Bloomsbury', 'note': 'World-renowned collection including the Rosetta Stone.'},
+            {'name': 'Borough Market & South Bank', 'area': 'London Bridge', 'note': 'Artisan street food market and scenic Thames riverside walk.'},
+            {'name': 'Buckingham Palace & Hyde Park', 'area': 'Westminster', 'note': 'Changing of the Guard and royal parkland.'}
+        ],
+        'hotels': [
+            {'name': 'Wombat\'s City Hostel', 'tier': 'Budget', 'area': 'Tower Bridge', 'price': '$45–$75 / night'},
+            {'name': 'The Hoxton, Shoreditch', 'tier': 'Mid-Range', 'area': 'Shoreditch', 'price': '$180–$260 / night'},
+            {'name': 'The Savoy', 'tier': 'Luxury', 'area': 'Strand', 'price': '$600+ / night'}
+        ]
+    },
+    'Dubai': {
+        'country': 'UAE', 'currency': 'AED (د.إ)', 'language': 'Arabic / English',
+        'bestTime': 'Nov–Mar (Pleasant Weather)', 'dailyBudget': '$90–$210 / day',
+        'emergency': '999 (Police) · 998 (Ambulance)',
+        'transport': 'Nol card covers Dubai Metro, trams, and buses; taxis are metered & reliable.',
+        'safetyTip': 'Very safe city; dress modestly in old souks and mosques.',
+        'places': [
+            {'name': 'Burj Khalifa & Dubai Fountain', 'area': 'Downtown', 'note': 'World\'s tallest tower with choreographed evening fountain shows.'},
+            {'name': 'Al Fahidi Historical District', 'area': 'Bur Dubai', 'note': 'Traditional wind-tower lanes, coffee museum, and Abra creek boats.'},
+            {'name': 'Desert Safari & Dunes', 'area': 'Lahbab Desert', 'note': 'Sunset dune bashing, camel rides, and stargazing dinner.'},
+            {'name': 'Museum of the Future', 'area': 'Sheikh Zayed Rd', 'note': 'Architectural landmark exploring space, climate, and AI.'}
+        ],
+        'hotels': [
+            {'name': 'Rove Downtown', 'tier': 'Budget / Smart', 'area': 'Downtown', 'price': '$85–$130 / night'},
+            {'name': 'Address Sky View', 'tier': 'Mid-Range / Upscale', 'area': 'Downtown', 'price': '$240–$360 / night'},
+            {'name': 'Atlantis The Royal', 'tier': 'Luxury', 'area': 'Palm Jumeirah', 'price': '$650+ / night'}
+        ]
+    },
+    'Mumbai': {
+        'country': 'India', 'currency': 'INR (₹)', 'language': 'Hindi / Marathi / English',
+        'bestTime': 'Nov–Feb', 'dailyBudget': '$30–$90 / day',
+        'emergency': '112 (All-in-one Emergency)',
+        'transport': 'Use Uber/Ola, metered black-and-yellow cabs, or the Aqua/Metro lines.',
+        'safetyTip': 'Stick to bottled water and enjoy street food at busy, high-turnover stalls.',
+        'places': [
+            {'name': 'Gateway of India & Colaba', 'area': 'South Mumbai', 'note': 'Iconic seafront arch and heritage cafes like Leopold & Mondegar.'},
+            {'name': 'Marine Drive', 'area': 'Churchgate', 'note': '3.6 km seaside promenade famous for sunset views.'},
+            {'name': 'Elephanta Caves', 'area': 'Elephanta Island', 'note': 'UNESCO rock-cut temples reached by a 1-hour ferry from Gateway.'},
+            {'name': 'Bandra Fort & Bandstand', 'area': 'Bandra West', 'note': 'Coastal sea-link views and vibrant cafe culture.'}
+        ],
+        'hotels': [
+            {'name': 'Backpacker Panda Colaba', 'tier': 'Budget', 'area': 'Colaba', 'price': '$18–$35 / night'},
+            {'name': 'Fariyas Hotel Mumbai', 'tier': 'Mid-Range', 'area': 'Colaba', 'price': '$90–$140 / night'},
+            {'name': 'The Taj Mahal Palace', 'tier': 'Luxury', 'area': 'Apollo Bunder', 'price': '$320+ / night'}
+        ]
+    },
+    'Singapore': {
+        'country': 'Singapore', 'currency': 'SGD (S$)', 'language': 'English / Malay / Mandarin / Tamil',
+        'bestTime': 'Feb–Apr & Jul–Sep', 'dailyBudget': '$85–$180 / day',
+        'emergency': '999 (Police) · 995 (Ambulance)',
+        'transport': 'Contactless card or EZ-Link on MRT trains reaches almost every attraction.',
+        'safetyTip': 'Eat at hawker centres (Maxwell, Lau Pa Sat) for world-class $4–$6 meals.',
+        'places': [
+            {'name': 'Gardens by the Bay', 'area': 'Marina Bay', 'note': 'Supertree Grove light show, Cloud Forest waterfall, and Flower Dome.'},
+            {'name': 'Jewel Changi Airport', 'area': 'Changi', 'note': 'World\'s tallest indoor waterfall surrounded by a lush forest canopy.'},
+            {'name': 'Chinatown & Kampong Glam', 'area': 'Central', 'note': 'Vibrant heritage shophouses, temples, and Haji Lane murals.'},
+            {'name': 'Sentosa Island', 'area': 'South Coast', 'note': 'Beaches, cable car views, and Universal Studios.'}
+        ],
+        'hotels': [
+            {'name': 'The Pod Boutique Capsule', 'tier': 'Budget', 'area': 'Kampong Glam', 'price': '$45–$75 / night'},
+            {'name': 'Village Hotel Bugis', 'tier': 'Mid-Range', 'area': 'Bugis', 'price': '$150–$210 / night'},
+            {'name': 'Marina Bay Sands', 'tier': 'Luxury', 'area': 'Marina Bay', 'price': '$550+ / night'}
+        ]
+    },
+    'Bangkok': {
+        'country': 'Thailand', 'currency': 'THB (฿)', 'language': 'Thai',
+        'bestTime': 'Nov–Feb (Cool & Dry)', 'dailyBudget': '$35–$85 / day',
+        'emergency': '191 (Police) · 1155 (Tourist Police)',
+        'transport': 'BTS Skytrain, MRT, and Chao Phraya river boats beat heavy road traffic.',
+        'safetyTip': 'Use Grab or insist on the taxi meter; avoid unsolicited tuk-tuk tour offers.',
+        'places': [
+            {'name': 'The Grand Palace & Wat Pho', 'area': 'Old City', 'note': 'Dazzling royal complex and the giant Reclining Buddha.'},
+            {'name': 'Wat Arun (Temple of Dawn)', 'area': 'Chao Phraya', 'note': 'Riverside porcelain-tiled spire glowing at sunset.'},
+            {'name': 'Chatuchak Weekend Market', 'area': 'Mo Chit', 'note': 'Massive open-air market with 15,000+ stalls.'},
+            {'name': 'Yaowarat (Chinatown)', 'area': 'Samphanthawong', 'note': 'Neon-lit street food paradise after dark.'}
+        ],
+        'hotels': [
+            {'name': 'Once Again Hostel', 'tier': 'Budget', 'area': 'Old City', 'price': '$18–$35 / night'},
+            {'name': 'Novotel Bangkok Sukhumvit', 'tier': 'Mid-Range', 'area': 'Sukhumvit', 'price': '$85–$130 / night'},
+            {'name': 'Mandarin Oriental Bangkok', 'tier': 'Luxury', 'area': 'Riverside', 'price': '$450+ / night'}
+        ]
+    },
+    'Seoul': {
+        'country': 'South Korea', 'currency': 'KRW (₩)', 'language': 'Korean',
+        'bestTime': 'Apr–Jun & Sep–Nov', 'dailyBudget': '$65–$140 / day',
+        'emergency': '112 (Police) · 119 (Ambulance)',
+        'transport': 'Buy a T-money card and use Naver Map / KakaoMap for accurate walking & subway routes.',
+        'safetyTip': 'Very safe 24/7; convenience stores (CU/GS25) are great for quick snacks and T-money top-ups.',
+        'places': [
+            {'name': 'Gyeongbokgung Palace', 'area': 'Jongno', 'note': 'Grand Joseon royal palace; free entry if wearing a Hanbok.'},
+            {'name': 'Bukchon Hanok Village', 'area': 'Jongno', 'note': 'Preserved traditional wooden courtyard homes.'},
+            {'name': 'N Seoul Tower', 'area': 'Namsan', 'note': 'Cable car ride and skyline views across Seoul.'},
+            {'name': 'Hongdae & Myeongdong', 'area': 'West / Central', 'note': 'Indie street performances, K-beauty shops, and night food stalls.'}
+        ],
+        'hotels': [
+            {'name': 'Zzzip Guesthouse', 'tier': 'Budget', 'area': 'Hongdae', 'price': '$30–$55 / night'},
+            {'name': 'L7 Myeongdong', 'tier': 'Mid-Range', 'area': 'Myeongdong', 'price': '$120–$175 / night'},
+            {'name': 'Signiel Seoul', 'tier': 'Luxury', 'area': 'Jamsil', 'price': '$400+ / night'}
+        ]
+    },
+    'Sydney': {
+        'country': 'Australia', 'currency': 'AUD (A$)', 'language': 'English',
+        'bestTime': 'Sep–Nov & Mar–May', 'dailyBudget': '$95–$195 / day',
+        'emergency': '000 (Emergency)',
+        'transport': 'Tap contactless card on Sydney ferries, trains, and light rail (Opal caps daily fares).',
+        'safetyTip': 'Always swim between the red-and-yellow flags at Bondi and Manly beaches.',
+        'places': [
+            {'name': 'Sydney Opera House & Circular Quay', 'area': 'Harbour', 'note': 'Iconic sail-shaped performing arts centre on the harbour.'},
+            {'name': 'Bondi to Coogee Coastal Walk', 'area': 'Eastern Suburbs', 'note': '6 km cliffside path with ocean pools and beaches.'},
+            {'name': 'Sydney Harbour Bridge', 'area': 'The Rocks', 'note': 'Walk across for free or book a BridgeClimb.'},
+            {'name': 'Manly Ferry', 'area': 'Manly', 'note': '30-minute scenic harbour crossing to Manly Beach.'}
+        ],
+        'hotels': [
+            {'name': 'Wake Up! Sydney Central', 'tier': 'Budget', 'area': 'Haymarket', 'price': '$40–$70 / night'},
+            {'name': 'Rydges Sydney Harbour', 'tier': 'Mid-Range', 'area': 'The Rocks', 'price': '$170–$240 / night'},
+            {'name': 'Park Hyatt Sydney', 'tier': 'Luxury', 'area': 'The Rocks', 'price': '$650+ / night'}
+        ]
+    },
+    'Rome': {
+        'country': 'Italy', 'currency': 'EUR (€)', 'language': 'Italian',
+        'bestTime': 'Apr–Jun & Sep–Oct', 'dailyBudget': '$85–$175 / day',
+        'emergency': '112 (EU Emergency)',
+        'transport': 'Historic centre is best explored on foot; Metro A/B connect Termini to Vatican & Colosseum.',
+        'safetyTip': 'Book Colosseum & Vatican Museums weeks ahead; refill water at public "nasoni" fountains.',
+        'places': [
+            {'name': 'Colosseum & Roman Forum', 'area': 'Centro Storico', 'note': 'Ancient gladiator arena and heart of the Roman Empire.'},
+            {'name': 'Vatican Museums & St. Peter\'s', 'area': 'Vatican City', 'note': 'Sistine Chapel ceiling and St. Peter\'s Basilica dome.'},
+            {'name': 'Trevi Fountain & Pantheon', 'area': 'Trevi', 'note': 'Visit Trevi at sunrise to avoid dense midday crowds.'},
+            {'name': 'Trastevere', 'area': 'West Bank', 'note': 'Cobblestone alleys packed with trattorias and gelato.'}
+        ],
+        'hotels': [
+            {'name': 'The RomeHello Hostel', 'tier': 'Budget', 'area': 'Repubblica', 'price': '$40–$70 / night'},
+            {'name': 'Hotel Artemide', 'tier': 'Mid-Range', 'area': 'Via Nazionale', 'price': '$175–$250 / night'},
+            {'name': 'Hotel Hassler Roma', 'tier': 'Luxury', 'area': 'Spanish Steps', 'price': '$600+ / night'}
+        ]
+    },
+    'Amsterdam': {
+        'country': 'Netherlands', 'currency': 'EUR (€)', 'language': 'Dutch / English',
+        'bestTime': 'Apr–May (Tulips) & Jun–Sep', 'dailyBudget': '$95–$190 / day',
+        'emergency': '112 (Emergency)',
+        'transport': 'Trams, canal ferries (free behind Centraal), and rented bikes.',
+        'safetyTip': 'Watch carefully for cyclists when crossing bike lanes; book Anne Frank House online.',
+        'places': [
+            {'name': 'Rijksmuseum & Van Gogh Museum', 'area': 'Museumplein', 'note': 'Dutch Golden Age masterpieces and Van Gogh\'s Sunflowers.'},
+            {'name': 'Jordaan Canal Ring', 'area': 'Jordaan', 'note': 'UNESCO 17th-century canals, boutiques, and brown cafes.'},
+            {'name': 'Anne Frank House', 'area': 'Prinsengracht', 'note': 'Moving historic canal-side museum (advance tickets only).'},
+            {'name': 'A\'DAM Lookout', 'area': 'Amsterdam Noord', 'note': 'Free ferry across the IJ river for panoramic rooftop views.'}
+        ],
+        'hotels': [
+            {'name': 'ClinkNOORD Hostel', 'tier': 'Budget', 'area': 'Noord', 'price': '$40–$70 / night'},
+            {'name': 'Hotel Estheréa', 'tier': 'Mid-Range', 'area': 'Singel Canal', 'price': '$180–$260 / night'},
+            {'name': 'Pulitzer Amsterdam', 'tier': 'Luxury', 'area': 'Prinsengracht', 'price': '$420+ / night'}
+        ]
+    },
+    'NYC': {
+        'country': 'USA', 'currency': 'USD ($)', 'language': 'English',
+        'bestTime': 'Apr–Jun & Sep–Nov', 'dailyBudget': '$120–$260 / day',
+        'emergency': '911',
+        'transport': 'Tap contactless card (OMNY) on the 24/7 NYC Subway.',
+        'safetyTip': 'Walk across Brooklyn Bridge early morning; Staten Island Ferry is free with Statue of Liberty views.',
+        'places': [
+            {'name': 'Central Park & The Met', 'area': 'Manhattan', 'note': '843-acre green oasis beside the Metropolitan Museum of Art.'},
+            {'name': 'Top of the Rock / Edge', 'area': 'Midtown / Hudson Yards', 'note': 'Skyline views of the Empire State Building.'},
+            {'name': 'Brooklyn Bridge & DUMBO', 'area': 'Lower Manhattan / Brooklyn', 'note': 'Iconic bridge walk and waterfront skyline park.'},
+            {'name': 'High Line & Chelsea Market', 'area': 'Chelsea', 'note': 'Elevated rail-track park and indoor food hall.'}
+        ],
+        'hotels': [
+            {'name': 'HI New York City Hostel', 'tier': 'Budget', 'area': 'Upper West Side', 'price': '$55–$90 / night'},
+            {'name': 'Arlo Midtown', 'tier': 'Mid-Range', 'area': 'Midtown', 'price': '$200–$300 / night'},
+            {'name': 'The Plaza / 1 Hotel Brooklyn', 'tier': 'Luxury', 'area': 'Central Park / DUMBO', 'price': '$550+ / night'}
+        ]
+    },
+    'Cairo': {
+        'country': 'Egypt', 'currency': 'EGP (E£)', 'language': 'Arabic',
+        'bestTime': 'Oct–Apr', 'dailyBudget': '$35–$85 / day',
+        'emergency': '122 (Police) · 126 (Tourist Police)',
+        'transport': 'Use Uber or Careem for transparent, air-conditioned rides.',
+        'safetyTip': 'Negotiate souvenir prices at Khan el-Khalili and hire licensed guides at Giza.',
+        'places': [
+            {'name': 'Pyramids of Giza & Great Sphinx', 'area': 'Giza Plateau', 'note': 'Last surviving Wonder of the Ancient World—arrive at 8 AM.'},
+            {'name': 'Grand Egyptian Museum', 'area': 'Giza', 'note': 'Monumental new museum showcasing Tutankhamun\'s treasures.'},
+            {'name': 'Khan el-Khalili Bazaar', 'area': 'Islamic Cairo', 'note': 'Historic spice, lantern, and craft market.'},
+            {'name': 'Nile Felucca Sail', 'area': 'Zamalek / Corniche', 'note': 'Traditional wooden sailboat ride at sunset.'}
+        ],
+        'hotels': [
+            {'name': 'Holy Sheet Hostel', 'tier': 'Budget', 'area': 'Downtown', 'price': '$15–$30 / night'},
+            {'name': 'Steigenberger Hotel El Tahrir', 'tier': 'Mid-Range', 'area': 'Tahrir Square', 'price': '$95–$145 / night'},
+            {'name': 'Marriott Mena House', 'tier': 'Luxury', 'area': 'Giza (Pyramid View)', 'price': '$300+ / night'}
+        ]
+    },
+    'Beijing': {
+        'country': 'China', 'currency': 'CNY (¥)', 'language': 'Mandarin',
+        'bestTime': 'Apr–May & Sep–Oct', 'dailyBudget': '$55–$125 / day',
+        'emergency': '110 (Police) · 120 (Ambulance)',
+        'transport': 'Link your card in Alipay/WeChat Pay for subway QR codes and digital payments.',
+        'safetyTip': 'Reserve Forbidden City & Great Wall tickets ahead using your passport number.',
+        'places': [
+            {'name': 'Great Wall (Mutianyu)', 'area': 'Huairou', 'note': 'Scenic, less-crowded restored section with cable car & toboggan.'},
+            {'name': 'Forbidden City', 'area': 'Dongcheng', 'note': 'Imperial palace complex of the Ming and Qing dynasties.'},
+            {'name': 'Temple of Heaven', 'area': 'Dongcheng', 'note': 'Iconic circular prayer hall surrounded by morning tai-chi parks.'},
+            {'name': 'Summer Palace', 'area': 'Haidian', 'note': 'Lakeside gardens, marble boat, and hilltop pagodas.'}
+        ],
+        'hotels': [
+            {'name': 'Peking Yard Hostel', 'tier': 'Budget', 'area': 'Hutong District', 'price': '$25–$45 / night'},
+            {'name': 'Novotel Beijing Peace', 'tier': 'Mid-Range', 'area': 'Wangfujing', 'price': '$95–$145 / night'},
+            {'name': 'The Peninsula Beijing', 'tier': 'Luxury', 'area': 'Wangfujing', 'price': '$350+ / night'}
+        ]
+    },
+    'Toronto': {
+        'country': 'Canada', 'currency': 'CAD (C$)', 'language': 'English / French',
+        'bestTime': 'May–Oct', 'dailyBudget': '$90–$180 / day',
+        'emergency': '911',
+        'transport': 'Tap contactless card on TTC subways, streetcars, and buses.',
+        'safetyTip': 'Walk the Toronto Islands ferry route for the best skyline photos.',
+        'places': [
+            {'name': 'CN Tower & Ripley\'s Aquarium', 'area': 'Entertainment District', 'note': 'Glass-floor observation deck and underwater tunnel.'},
+            {'name': 'Distillery Historic District', 'area': 'East Downtown', 'note': 'Pedestrian Victorian brick lanes with cafes and galleries.'},
+            {'name': 'St. Lawrence Market', 'area': 'Old Town', 'note': 'Historic food market famous for peameal bacon sandwiches.'},
+            {'name': 'Toronto Islands', 'area': 'Lake Ontario', 'note': '15-minute ferry to car-free beaches and bike trails.'}
+        ],
+        'hotels': [
+            {'name': 'Samesun Toronto', 'tier': 'Budget', 'area': 'Kensington Market', 'price': '$45–$75 / night'},
+            {'name': 'Chelsea Hotel Toronto', 'tier': 'Mid-Range', 'area': 'Downtown', 'price': '$160–$230 / night'},
+            {'name': 'Fairmont Royal York', 'tier': 'Luxury', 'area': 'Union Station', 'price': '$350+ / night'}
+        ]
+    }
+}
+
+
+@App.route('/api/city-guide/<city>', methods=['GET'])
+def get_city_guide(city):
+    clean = (city or '').split(',')[0].strip()
+    matched_key = next((k for k in CITY_GUIDES if k.lower() == clean.lower()), None)
+    if matched_key:
+        return jsonify({'city': matched_key, **CITY_GUIDES[matched_key]})
+    return jsonify({
+        'city': clean or 'Destination',
+        'country': 'Global Destination',
+        'currency': 'Local Currency',
+        'language': 'Local & English',
+        'bestTime': 'Spring & Autumn',
+        'dailyBudget': '$50–$130 / day',
+        'emergency': '112 / 911',
+        'transport': 'Use local transit apps or verified rideshare options from the airport.',
+        'safetyTip': 'Meet travel buddies in public places first and share your itinerary with family.',
+        'places': [
+            {'name': f'{clean} Historic Old Town', 'area': 'Central', 'note': 'Explore local architecture, markets, and cultural landmarks.'},
+            {'name': f'{clean} Main Waterfront / Park', 'area': 'Scenic Zone', 'note': 'Great spot for sunset walks and meeting fellow travelers.'},
+            {'name': f'{clean} Local Food Market', 'area': 'Downtown', 'note': 'Sample authentic regional dishes and street snacks.'}
+        ],
+        'hotels': [
+            {'name': f'{clean} Central Backpackers', 'tier': 'Budget', 'area': 'City Centre', 'price': '$25–$45 / night'},
+            {'name': f'{clean} Boutique Inn', 'tier': 'Mid-Range', 'area': 'Downtown', 'price': '$90–$150 / night'},
+            {'name': f'{clean} Grand Palace Hotel', 'tier': 'Luxury', 'area': 'Prime District', 'price': '$260+ / night'}
+        ]
+    })
+
+
 @App.route('/api/graph/edge', methods=['POST'])
 def add_edge():
     data  = request.get_json() or {}

@@ -596,6 +596,97 @@ html, body {
 }
 .drawer-body { padding: 16px; overflow-y: auto; flex: 1; }
 
+/* ── Drawer City Guide Tabs & Cards ── */
+.drawer-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  background: #f0f9ff;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-tab {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all 0.16s;
+  text-align: center;
+}
+.drawer-tab.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.info-tile {
+  background: #f8fafc;
+  border: 1px solid #e0f2fe;
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+.info-tile .it-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--muted-lt);
+  margin-bottom: 2px;
+}
+.info-tile .it-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.guide-section-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--primary);
+  margin: 14px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.guide-card {
+  background: #ffffff;
+  border: 1px solid #e0f2fe;
+  border-radius: 13px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 12px rgba(14, 74, 118, 0.05);
+}
+.guide-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.guide-card-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+.guide-card-sub { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.tier-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  white-space: nowrap;
+}
+
 /* ── Traveler Cards ── */
 .buddy-card {
   background: white;
@@ -1036,8 +1127,10 @@ html, body {
     <input type="hidden" id="s-style" value="">
   </div>
 
-  <!-- BOTTOM-CENTER: GLOBE CONTROLS -->
+  <!-- BOTTOM-CENTER: GLOBE CONTROLS WITH ZOOM -->
   <div class="globe-controls">
+    <button class="ctrl-btn" onclick="zoomGlobe(-0.55)" title="Zoom In">+ Zoom In</button>
+    <button class="ctrl-btn" onclick="zoomGlobe(0.55)" title="Zoom Out">- Zoom Out</button>
     <button class="ctrl-btn active" id="btn-spin" onclick="toggleSpin()">Auto-Spin: On</button>
     <button class="ctrl-btn" onclick="surpriseDestination()">Random City</button>
     <button class="ctrl-btn" onclick="resetGlobeView()">Reset View</button>
@@ -1328,6 +1421,11 @@ function initSkyBackground() {
   var h = canvas.height = window.innerHeight;
   var mx = 0.5, my = 0.5;
 
+  stage.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    zoomGlobe(e.deltaY * 0.0022);
+  }, { passive: false });
+
   window.addEventListener('resize', function() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
@@ -1459,6 +1557,7 @@ var clickableMeshes = [];
 var flightPulses = [];
 var personalFlight = null;
 var rotX = 0.25, rotY = -1.4, targetRotX = null, targetRotY = null;
+var targetCameraZ = 3.55;
 var isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
 
 function createFallbackEarthTexture() {
@@ -1559,6 +1658,11 @@ function init3DEarth() {
     }
   });
 
+  stage.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    zoomGlobe(e.deltaY * 0.0022);
+  }, { passive: false });
+
   window.addEventListener('resize', function() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -1577,6 +1681,7 @@ function init3DEarth() {
     }
     globeGroup.rotation.y = rotY;
     globeGroup.rotation.x = rotX;
+    camera.position.z += (targetCameraZ - camera.position.z) * 0.1;
     cloudMesh.rotation.y += 0.00045;
 
     // Animate glowing flight pulses along travelling strings
@@ -1759,11 +1864,16 @@ function launchPersonalFlight(targetCity, travelerName) {
   showToast('Flight route: ' + myOriginCity + ' to ' + activeFlightTarget + (travelerName ? (' (' + travelerName + ')') : ''), 'plane');
 }
 
+function zoomGlobe(delta) {
+  targetCameraZ = Math.max(1.48, Math.min(5.0, targetCameraZ + delta));
+}
+
 function focusCityOnGlobe(city) {
   selectedCity = city;
   var cc = getCityCoords(city);
   targetRotY = -(cc[1] * Math.PI / 180) - Math.PI / 2;
   targetRotX = (cc[0] * Math.PI / 180) * 0.65;
+  targetCameraZ = 2.05;
   rebuildGlobeObjects();
 }
 
@@ -1811,6 +1921,7 @@ function resetGlobeView() {
   selectedCity = null;
   targetRotX = 0.25;
   targetRotY = -1.4;
+  targetCameraZ = 3.55;
   rebuildGlobeObjects();
 }
 
@@ -1889,12 +2000,20 @@ function selectCityPoint(city) {
   openDrawerForCity(city);
 }
 
+var _drawerTab = 'guide';
+var _drawerData = null;
+
+function switchDrawerTab(tab) {
+  _drawerTab = tab;
+  if (_drawerData) renderDrawerContent();
+}
+
 function openDrawerForCity(city) {
   var drawer = document.getElementById('side-drawer');
   var title = document.getElementById('drawer-title');
   var body = document.getElementById('drawer-body');
-  title.innerHTML = ce('pin') + '<span>' + escHtml(city) + ' — Companions</span>';
-  body.innerHTML = '<p style="color:var(--muted);font-size:13px;">Loading travelers &amp; routes...</p>';
+  title.innerHTML = ce('pin') + '<span>' + escHtml(city) + ' — Complete Guide</span>';
+  body.innerHTML = '<p style="color:var(--muted);font-size:13px;">Loading places, hotels, city info &amp; travelers...</p>';
   drawer.classList.add('open');
 
   var usersPromise = currentUserId
@@ -1903,10 +2022,12 @@ function openDrawerForCity(city) {
 
   Promise.all([
     usersPromise,
-    fetch(API + '/graph/' + encodeURIComponent(city)).then(function(r){ return r.json(); })
+    fetch(API + '/graph/' + encodeURIComponent(city)).then(function(r){ return r.json(); }),
+    fetch(API + '/city-guide/' + encodeURIComponent(city)).then(function(r){ return r.json(); })
   ]).then(function(res) {
     var rawUsers = res[0];
     var graphInfo = res[1];
+    var guide = res[2];
     var list = [];
     var hasScore = false;
     if (currentUserId && rawUsers && rawUsers.matches) {
@@ -1919,25 +2040,76 @@ function openDrawerForCity(city) {
     }
     if (activeVibe) list = list.filter(function(u){ return u.travelStyle === activeVibe; });
 
-    var html = '';
-    if (graphInfo && !graphInfo.error) {
-      html += '<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:12px;margin-bottom:14px;">';
-      html += '<div style="font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' + ce('plane') + '<span>Direct Flight Strings from ' + escHtml(graphInfo.city) + '</span></div>';
-      html += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' +
-        (graphInfo.neighbors || []).map(function(n){ return '<span class="chip" onclick="selectCityPoint(\''+escHtml(n)+'\')">' + escHtml(n) + '</span>'; }).join('') + '</div>';
-      html += '<div style="font-size:11px;color:var(--muted);">Connecting Destinations: ' + (graphInfo.allReachable || []).slice(0, 6).map(escHtml).join(', ') + '</div>';
-      html += '</div>';
+    _drawerData = { city: city, list: list, hasScore: hasScore, graphInfo: graphInfo, guide: guide };
+    renderDrawerContent();
+  });
+}
+
+function renderDrawerContent() {
+  var body = document.getElementById('drawer-body');
+  if (!_drawerData || !body) return;
+  var d = _drawerData;
+  var g = d.guide || {};
+
+  var tabsHtml = '<div class="drawer-tabs" style="margin:-16px -16px 14px;">' +
+    '<button class="drawer-tab ' + (_drawerTab === 'guide' ? 'active' : '') + '" onclick="switchDrawerTab(\'guide\')">Places &amp; Hotels</button>' +
+    '<button class="drawer-tab ' + (_drawerTab === 'companions' ? 'active' : '') + '" onclick="switchDrawerTab(\'companions\')">Companions (' + d.list.length + ')</button>' +
+    '<button class="drawer-tab ' + (_drawerTab === 'routes' ? 'active' : '') + '" onclick="switchDrawerTab(\'routes\')">Flight Routes</button>' +
+  '</div>';
+
+  var contentHtml = '';
+  if (_drawerTab === 'guide') {
+    contentHtml += '<div class="info-grid">' +
+      '<div class="info-tile"><div class="it-lbl">Country</div><div class="it-val">' + escHtml(g.country || '—') + '</div></div>' +
+      '<div class="info-tile"><div class="it-lbl">Best Time</div><div class="it-val">' + escHtml(g.bestTime || '—') + '</div></div>' +
+      '<div class="info-tile"><div class="it-lbl">Currency</div><div class="it-val">' + escHtml(g.currency || '—') + '</div></div>' +
+      '<div class="info-tile"><div class="it-lbl">Daily Budget</div><div class="it-val">' + escHtml(g.dailyBudget || '—') + '</div></div>' +
+      '<div class="info-tile"><div class="it-lbl">Language</div><div class="it-val">' + escHtml(g.language || '—') + '</div></div>' +
+      '<div class="info-tile"><div class="it-lbl">Emergency</div><div class="it-val">' + escHtml(g.emergency || '112 / 911') + '</div></div>' +
+    '</div>';
+
+    if (g.transport || g.safetyTip) {
+      contentHtml += '<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.5;color:var(--ink);">' +
+        (g.transport ? '<div><strong>Getting Around:</strong> ' + escHtml(g.transport) + '</div>' : '') +
+        (g.safetyTip ? '<div style="margin-top:4px;"><strong>Traveler Tip:</strong> ' + escHtml(g.safetyTip) + '</div>' : '') +
+      '</div>';
     }
 
-    html += '<h4 style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:0 0 10px;">Travelers on this Point (' + list.length + ')</h4>';
-    html += renderTravelerCardsHtml(list, hasScore);
+    contentHtml += '<div class="guide-section-title">' + ce('pin') + '<span>Top Places to Visit</span></div>';
+    (g.places || []).forEach(function(p) {
+      contentHtml += '<div class="guide-card">' +
+        '<div class="guide-card-head"><span class="guide-card-title">' + escHtml(p.name) + '</span><span class="tier-pill">' + escHtml(p.area) + '</span></div>' +
+        '<div class="guide-card-sub">' + escHtml(p.note) + '</div>' +
+      '</div>';
+    });
 
-    html += '<div style="background:#f8fafc;border:1px solid #e0f2fe;border-radius:14px;padding:12px;margin-top:14px;">';
-    html += '<div style="font-size:11px;font-weight:800;color:var(--ink);margin-bottom:8px;">+ Add Flight String from ' + escHtml(city) + '</div>';
-    html += '<div style="display:flex;gap:8px;"><input type="text" id="new-edge-target" placeholder="Target city (e.g. Sydney)" style="flex:1;padding:8px 10px;border:1px solid #bae6fd;border-radius:8px;font-size:12.5px;"><button class="btn btn-mint" onclick="addStringEdge(\'' + escHtml(city) + '\')">Add</button></div>';
-    html += '</div>';
-    body.innerHTML = html;
-  });
+    contentHtml += '<div class="guide-section-title">' + ce('spark') + '<span>Recommended Hotels &amp; Stays</span></div>';
+    (g.hotels || []).forEach(function(h) {
+      contentHtml += '<div class="guide-card">' +
+        '<div class="guide-card-head"><span class="guide-card-title">' + escHtml(h.name) + '</span><span class="tier-pill">' + escHtml(h.tier) + '</span></div>' +
+        '<div class="guide-card-sub">' + escHtml(h.area) + ' · <strong>' + escHtml(h.price) + '</strong></div>' +
+      '</div>';
+    });
+  } else if (_drawerTab === 'companions') {
+    contentHtml += '<h4 style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:0 0 10px;">Travelers Heading to ' + escHtml(d.city) + ' (' + d.list.length + ')</h4>';
+    contentHtml += renderTravelerCardsHtml(d.list, d.hasScore);
+  } else {
+    var graphInfo = d.graphInfo;
+    if (graphInfo && !graphInfo.error) {
+      contentHtml += '<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:12px;margin-bottom:14px;">';
+      contentHtml += '<div style="font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px;">' + ce('plane') + '<span>Direct Flight Strings from ' + escHtml(graphInfo.city) + '</span></div>';
+      contentHtml += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' +
+        (graphInfo.neighbors || []).map(function(n){ return '<span class="chip" onclick="selectCityPoint(\''+escHtml(n)+'\')">' + escHtml(n) + '</span>'; }).join('') + '</div>';
+      contentHtml += '<div style="font-size:11px;color:var(--muted);">Connecting Destinations: ' + (graphInfo.allReachable || []).slice(0, 6).map(escHtml).join(', ') + '</div>';
+      contentHtml += '</div>';
+    }
+    contentHtml += '<div style="background:#f8fafc;border:1px solid #e0f2fe;border-radius:14px;padding:12px;">';
+    contentHtml += '<div style="font-size:11px;font-weight:800;color:var(--ink);margin-bottom:8px;">+ Add Flight String from ' + escHtml(d.city) + '</div>';
+    contentHtml += '<div style="display:flex;gap:8px;"><input type="text" id="new-edge-target" placeholder="Target city (e.g. Sydney)" style="flex:1;padding:8px 10px;border:1px solid #bae6fd;border-radius:8px;font-size:12.5px;"><button class="btn btn-mint" onclick="addStringEdge(\'' + escHtml(d.city) + '\')">Add</button></div>';
+    contentHtml += '</div>';
+  }
+
+  body.innerHTML = tabsHtml + contentHtml;
 }
 
 function searchCompanions() {
